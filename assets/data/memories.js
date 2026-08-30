@@ -2,15 +2,14 @@
    <div class="tl-mount" data-source="MEMORIES" data-variant="feed">.
 
    Entries sharing a `year` are grouped under one marker, in file order.
-   Fields: year (required), img, alt, title, text, place, date.
-   `title` and `text` are inserted as HTML; the rest as plain text. */
+   Fields: year (required), img, alt, text, place, date.
+   `text` is inserted as HTML; the rest as plain text. */
 
 window.MEMORIES = [
 	{
 		year: "Early days",
 		img: "images/memories/bw_memory.jpg",
 		alt: "Childhood memory",
-		title: "?",
 		place: "?",
 		date: "199x",
 		text: "A start in Black and white."
@@ -21,7 +20,6 @@ window.MEMORIES = [
 		alt: "Taltrum",
 		place: "Montevideo, Uruguay",
 		date: "December 2010",
-		title: "Taltrum with Charly López",
 		text: "What a day! Charly López is a legend from the metal scene in Uruguay."
 	},
 	{
@@ -30,7 +28,6 @@ window.MEMORIES = [
 		alt: "Playing music with Fede",
 		place: "Montevideo, Uruguay",
 		date: "June 2012",
-		title: "Recording!",
 		text: "Fede getting ready to record my guitars for the first Taltrum LP (never released)."
 	},
 	{
@@ -38,7 +35,6 @@ window.MEMORIES = [
 		img: "images/memories/celta2016.jpg",
 		alt: "Meeting Celta de Vigo players in Montevideo",
 		place: "Montevideo, Uruguay",
-		title: "Celta!",
 		text: "In 2016, Celta traveled to MVD to play two matches. I went to the airport to meet them!"
 	},
 	{
@@ -47,7 +43,6 @@ window.MEMORIES = [
 		alt: "With Agus",
 		place: "Montevideo, Uruguay",
 		date: "May 2016",
-		title: "Agus",
 		text: "Agus and I, many years ago."
 	},
 	{
@@ -56,7 +51,6 @@ window.MEMORIES = [
 		alt: "Praza do Obradoiro, Santiago de Compostela",
 		place: "Santiago de Compostela, Galicia",
 		date: "June 2022",
-		title: "Praza do Obradoiro",
 		text: "Finally: Galiza!"
 	},
 	{
@@ -65,7 +59,6 @@ window.MEMORIES = [
 		alt: "LREC 2022",
 		place: "Marseille, France",
 		date: "June 2022",
-		title: "LREC 2022",
 		text: "Presenting the Jojajovai corpus with Luis :)"
 	},
 	{
@@ -74,7 +67,6 @@ window.MEMORIES = [
 		alt: "Khipu 2023",
 		place: "Montevideo, Uruguay",
 		date: "March 2023",
-		title: "Khipu 2023",
 		text: "The start of my MSc!"
 	},
 	{
@@ -83,7 +75,6 @@ window.MEMORIES = [
 		alt: "GALA 2023",
 		place: "Dublin, Ireland",
 		date: "December 2023",
-		title: "GALA 2023",
 		text: "Presenting the first paper of my MSc!"
 	},
 	{
@@ -92,7 +83,6 @@ window.MEMORIES = [
 		alt: "NAACL 2024",
 		place: "Mexico City, Mexico",
 		date: "June 2024",
-		title: "NAACL 2024",
 		text: "I wasn't there, but this was showing on the screen the day we won the Theme Award at NAACL 2024!"
 	},
 	{
@@ -101,7 +91,6 @@ window.MEMORIES = [
 		alt: "Presenting PAYADOR at ICCC'24 in Jönköping, Sweden",
 		place: "Jönköping, Sweden",
 		date: "June 2024",
-		title: "ICCC'24",
 		text: "Presenting PAYADOR at ICCC'24."
 	},
 	{
@@ -110,7 +99,6 @@ window.MEMORIES = [
 		alt: "With Agus in Jönköping",
 		place: "Jönköping, Sweden",
 		date: "June 2024",
-		title: "With Agus in Jönköping",
 		text: "Agus and I, many years later, just married :D"
 	},
 	{
@@ -119,7 +107,6 @@ window.MEMORIES = [
 		alt: "Khipu 2025",
 		place: "Santiago de Chile, Chile",
 		date: "March 2025",
-		title: "Khipu 2025",
 		text: "Presenting my MSc thesis as a poster, at Khipu 2025...some weeks before defending!"
 	},
 	{
@@ -128,7 +115,6 @@ window.MEMORIES = [
 		alt: "MSc thesis defense",
 		place: "Montevideo, Uruguay",
 		date: "August 2025",
-		title: "MSc thesis defense",
 		text: "End of MSc. Start of PhD."
 	},
 	{
@@ -136,7 +122,6 @@ window.MEMORIES = [
 		img: "images/memories/ep2025.jpg",
 		alt: "reverberating landscapes EP artwork",
 		date: "December 2025",
-		title: "Ever-reverberating Landscapes",
 		text: "My first album. Available on Bandcamp!"
 	},
 	{
@@ -145,7 +130,6 @@ window.MEMORIES = [
 		alt: "Presenting a poster at ICCC'26 in Coimbra, Portugal",
 		place: "Coimbra, Portugal",
 		date: "June 2026",
-		title: "ICCC'26",
 		text: "Presenting a poster at ICCC'26, which later won the Best Poster Award! :)"
 	}
 ];

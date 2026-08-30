@@ -57,12 +57,8 @@ textarea {
 	color: var(--tl-muted);
 }
 
-/* hairline between the research-topic blocks on the home page */
+/* no divider between the research-topic blocks on the home page */
 #main .features article {
-	border-top: 1px solid var(--page-hairline);
-}
-
-#main .features article:first-child {
 	border-top: 0;
 }
 

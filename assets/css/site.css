@@ -188,6 +188,12 @@ header.major h2 + p.tl-note {
 	border-top: 0;
 }
 
+/* home page: no hairline between the intro, Updates and Research Interests */
+#main > section#Updates,
+#main > section#ResearchInterests {
+	border-top: 0;
+}
+
 /* breathing room between the intro banner and the page title */
 .image.main {
 	margin-bottom: 2.75em;

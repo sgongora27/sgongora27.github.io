@@ -8,8 +8,8 @@
    `data-source` names a global (window.MEMORIES / window.ART) shipped by
    assets/data/*.js. Entries sharing a `year` are grouped in array order.
 
-   Item fields: year (required), img, alt, title, text, and either
-   place/date (feed) or tag (cards). `title` / `text` are inserted as HTML;
+   Item fields: year (required), img, alt, text, and either place/date
+   (feed) or title/tag (cards). `title` / `text` are inserted as HTML;
    everything else as plain text.
 
    - The photo lightbox wires up only if the page has #lightbox and one or
@@ -70,10 +70,6 @@
 			}
 			body.appendChild(loc);
 		}
-
-		var title = el('h3', 'memory-title');
-		title.innerHTML = it.title || '';
-		body.appendChild(title);
 
 		var text = el('p', 'memory-text');
 		text.innerHTML = it.text || '';
