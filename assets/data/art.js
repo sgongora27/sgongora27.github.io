@@ -165,6 +165,13 @@ window.ART = [
 		title: "Walk the Line"
 	},
 	{
+		year: 2005,
+		tag: "SCREEN",
+		img: "images/changed/headbanger.jpg",
+		alt: "Metal: A Headbanger's Journey documentary poster",
+		title: "Metal: A Headbanger's Journey"
+	},
+	{
 		year: 2018,
 		tag: "SCREEN",
 		img: "images/changed/hill-house.jpg",
