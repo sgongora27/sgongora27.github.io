@@ -241,15 +241,29 @@ button.tl-card:focus-visible {
 }
 
 /* ============================================================= */
-/*  Grid variant (art.html): square cards, no year/spine — for a  */
-/*  collection where chronology isn't the point.                 */
+/*  Grid variant (art.html): square cards grouped under a heading */
+/*  per tag — no year/spine, chronology isn't the point.          */
 /* ============================================================= */
+
+.tl-grid-heading {
+	color: var(--tl-heading);
+	font-family: "Lato", sans-serif;
+	font-weight: 700;
+	letter-spacing: 0.05em;
+	text-transform: uppercase;
+	font-size: 1.6em;
+	margin: 2.75rem 0 1.1rem;
+}
+
+.tl-grid-heading:first-child {
+	margin-top: 0.5rem;
+}
 
 .tl-grid {
 	display: grid;
 	grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
 	gap: 2.2rem;
-	margin: 3rem 0 1rem;
+	margin: 0 0 1rem;
 	padding: 0;
 }
 
@@ -289,10 +303,6 @@ button.tl-card:focus-visible {
 }
 
 .tl-grid-card-body {
-	display: flex;
-	align-items: center;
-	justify-content: space-between;
-	gap: 0.6rem;
 	padding-top: 0.9rem;
 }
 
@@ -300,11 +310,6 @@ button.tl-card:focus-visible {
 	color: var(--tl-heading);
 	font-size: 1em;
 	line-height: 1.3em;
-	margin: 0;
-}
-
-.tl-grid-card-body .tl-tag {
-	flex: none;
 	margin: 0;
 }
 

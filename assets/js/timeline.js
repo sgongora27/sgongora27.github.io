@@ -9,15 +9,17 @@
    `data-source` names a global (window.MEMORIES / window.MUSIC / window.ART)
    shipped by assets/data/*.js. The feed and cards variants group entries
    sharing a `year` under one marker on a timeline spine, in array order;
-   the grid variant ignores `year` entirely and lays every entry out as an
-   equal square card, in array order — use it when the year would be
-   misleading (e.g. a work's release date, not when it mattered to you).
+   the grid variant ignores `year` entirely (use it when the year would be
+   misleading, e.g. a work's release date rather than when it mattered to
+   you) and instead groups entries sharing a `tag` under one heading, in
+   array order — so category order is controlled by ordering the data file.
 
-   Item fields: year (required for feed/cards), img, alt, and either
-   place/date/text (feed) or title/tag/text (cards and grid, text optional
-   — cards without it render compact, title/tag only; grid never shows
-   text). `title` / `text` are inserted as HTML; everything else as plain
-   text.
+   Item fields: year (required for feed/cards), tag (required for grid),
+   img, alt, and either place/date/text (feed) or title/tag/text (cards,
+   text optional — cards without it render compact, title/tag only) or
+   title (grid — tag is used only as the group heading, never shown on
+   the card itself; text is never shown). `title` / `text` are inserted
+   as HTML; everything else as plain text.
 
    - The photo lightbox wires up only if the page has #lightbox and one or
      more <button class="memory-photo"> elements were rendered.
@@ -45,6 +47,20 @@
 			if (!seen[key]) { seen[key] = true; out.push(it.year); }
 		});
 		return out;
+	}
+
+	function uniqueTags(items) {
+		var seen = {}, out = [];
+		items.forEach(function (it) {
+			var key = String(it.tag);
+			if (!seen[key]) { seen[key] = true; out.push(it.tag); }
+		});
+		return out;
+	}
+
+	function titleCase(s) {
+		s = String(s || '');
+		return s.charAt(0) + s.slice(1).toLowerCase();
 	}
 
 	// --- Node builders ---------------------------------------------------
@@ -131,11 +147,6 @@
 		var h3 = el('h3');
 		h3.innerHTML = it.title || '';
 		body.appendChild(h3);
-		if (it.tag) {
-			var tag = el('span', 'tl-tag');
-			tag.textContent = it.tag;
-			body.appendChild(tag);
-		}
 		card.appendChild(body);
 
 		return card;
@@ -144,10 +155,19 @@
 	// --- Timeline builder ----------------------------------------------
 	function buildTimeline(items, variant) {
 		if (variant === 'grid') {
-			var grid = el('div', 'tl-grid');
-			items.forEach(function (it) { grid.appendChild(gridCardNode(it)); });
 			var gridFrag = document.createDocumentFragment();
-			gridFrag.appendChild(grid);
+			uniqueTags(items).forEach(function (tag) {
+				var heading = el('h3', 'tl-grid-heading');
+				heading.textContent = titleCase(tag);
+				gridFrag.appendChild(heading);
+
+				var grid = el('div', 'tl-grid');
+				items.forEach(function (it) {
+					if (it.tag !== tag) { return; }
+					grid.appendChild(gridCardNode(it));
+				});
+				gridFrag.appendChild(grid);
+			});
 			return gridFrag;
 		}
 

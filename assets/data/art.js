@@ -1,9 +1,11 @@
 /* "Art that shaped me" — rendered by assets/js/timeline.js into
    <div class="tl-mount" data-source="ART" data-variant="grid">.
 
-   Rendered as a plain grid of square cards, in file order — the `year`
-   here is the work's release year, not when it shaped me, so the grid
-   variant never displays it (kept only for reference/ordering).
+   Rendered as a grid of square cards grouped by `tag` (a heading per
+   group, cards themselves carry no visible tag) — group order follows
+   first appearance in this array, so entries are ordered by category
+   (Music, then Games, then Screen) and chronologically within each.
+   `year` is kept only for reference/ordering, never displayed.
    Fields: year, img, alt, title, tag.
    `title` is inserted as HTML; the rest as plain text. */
 
@@ -23,6 +25,62 @@ window.ART = [
 		title: "Jesus Christ Superstar"
 	},
 	{
+		year: 1988,
+		tag: "MUSIC",
+		img: "images/changed/justice-for-all.jpg",
+		alt: "Metallica - ...And Justice for All album cover",
+		title: "Metallica - ...And Justice for All"
+	},
+	{
+		year: 1997,
+		tag: "MUSIC",
+		img: "images/changed/visions.jpg",
+		alt: "Stratovarius - Visions album cover",
+		title: "Stratovarius - Visions"
+	},
+	{
+		year: 2001,
+		tag: "MUSIC",
+		img: "images/changed/soad.jpg",
+		alt: "System of a Down - Toxicity album cover",
+		title: "System of a Down - Toxicity"
+	},
+	{
+		year: 2001,
+		tag: "MUSIC",
+		img: "images/changed/sh2-ost.jpg",
+		alt: "Silent Hill 2 soundtrack cover",
+		title: "Silent Hill 2 (OST)"
+	},
+	{
+		year: 2004,
+		tag: "MUSIC",
+		img: "images/changed/tos-angra.jpg",
+		alt: "Angra - Temple of Shadows album cover",
+		title: "Angra - Temple of Shadows"
+	},
+	{
+		year: 2005,
+		tag: "MUSIC",
+		img: "images/changed/ghost-opeth.jpg",
+		alt: "Opeth - Ghost Reveries album cover",
+		title: "Opeth - Ghost Reveries"
+	},
+	{
+		year: 1981,
+		tag: "GAME",
+		img: "images/changed/coc-rpg.jpg",
+		alt: "Call of Cthulhu RPG cover",
+		title: "Call of Cthulhu (RPG)"
+	},
+	{
+		year: 1999,
+		tag: "GAME",
+		img: "images/changed/sh1.png",
+		alt: "Silent Hill cover",
+		title: "Silent Hill"
+	},
+	{
 		year: 1999,
 		tag: "GAME",
 		img: "images/changed/re3.png",
@@ -30,11 +88,11 @@ window.ART = [
 		title: "Resident Evil 3: Nemesis"
 	},
 	{
-		year: 2001,
-		tag: "MUSIC",
-		img: "images/changed/soad.jpg",
-		alt: "System of a Down - Toxicity album cover",
-		title: "Toxicity"
+		year: 2008,
+		tag: "GAME",
+		img: "images/changed/dixit.jpg",
+		alt: "Dixit board game box",
+		title: "Dixit"
 	},
 	{
 		year: 2010,
@@ -44,10 +102,73 @@ window.ART = [
 		title: "7 Wonders"
 	},
 	{
+		year: 2012,
+		tag: "GAME",
+		img: "images/changed/clash-of-cultures.jpg",
+		alt: "Clash of Cultures board game box",
+		title: "Clash of Cultures"
+	},
+	{
+		year: 2014,
+		tag: "GAME",
+		img: "images/changed/deception.jpg",
+		alt: "Deception: Murder in Hong Kong board game box",
+		title: "Deception: Murder in Hong Kong"
+	},
+	{
+		year: 2019,
+		tag: "GAME",
+		img: "images/changed/disco-elysium.jpg",
+		alt: "Disco Elysium key art",
+		title: "Disco Elysium"
+	},
+	{
+		year: 2023,
+		tag: "GAME",
+		img: "images/changed/bg3.jpg",
+		alt: "Baldur's Gate 3 key art",
+		title: "Baldur's Gate 3"
+	},
+	{
 		year: 2024,
 		tag: "GAME",
 		img: "images/changed/indika.jpg",
 		alt: "INDIKA key art",
 		title: "INDIKA"
+	},
+	{
+		year: 1971,
+		tag: "SCREEN",
+		img: "images/changed/johnny-got-his-gun.jpg",
+		alt: "Johnny Got His Gun film poster",
+		title: "Johnny Got His Gun"
+	},
+	{
+		year: 2000,
+		tag: "SCREEN",
+		img: "images/changed/vengo.jpg",
+		alt: "Vengo film poster",
+		title: "Vengo"
+	},
+	{
+		year: 2001,
+		tag: "SCREEN",
+		img: "images/changed/the-others.jpg",
+		alt: "The Others film poster",
+		title: "The Others"
+	},
+	{
+		year: 2005,
+		tag: "SCREEN",
+		img: "images/changed/walk-the-line.jpg",
+		alt: "Walk the Line film poster",
+		title: "Walk the Line"
+	},
+	{
+		year: 2018,
+		tag: "SCREEN",
+		img: "images/changed/hill-house.jpg",
+		alt: "The Haunting of Hill House poster",
+		title: "The Haunting of Hill House"
 	}
 ];
