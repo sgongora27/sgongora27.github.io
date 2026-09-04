@@ -116,6 +116,13 @@ window.ART = [
 		title: "Deception: Murder in Hong Kong"
 	},
 	{
+		year: 2016,
+		tag: "GAMES",
+		img: "images/changed/layers.jpg",
+		alt: "Layers of Fear key art",
+		title: "Layers of Fear"
+	},
+	{
 		year: 2019,
 		tag: "GAMES",
 		img: "images/changed/disco-elysium.jpg",

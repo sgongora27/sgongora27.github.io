@@ -20,8 +20,8 @@ window.MUSIC = [
 		year: 2015,
 		tag: "SINGLE",
 		img: "images/music/2015-a-nosa-paixon-o-noso-himno.jpg",
-		alt: "A nosa paixón, o noso himno video still",
-		title: '<a href="https://www.youtube.com/watch?v=89sPY8G6pJo" target="_blank" rel="noopener">A nosa paixón, o noso himno</a>',
+		alt: "A Nosa Paixón, o Noso Himno video still",
+		title: '<a href="https://www.youtube.com/watch?v=89sPY8G6pJo" target="_blank" rel="noopener">A Nosa Paixón, O Noso Himno</a>',
 		text: "A project to record the anthem of RC Celta, sung by the fans."
 	},
 	{
