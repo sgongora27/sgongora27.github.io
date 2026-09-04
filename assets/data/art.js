@@ -68,70 +68,70 @@ window.ART = [
 	},
 	{
 		year: 1981,
-		tag: "GAME",
+		tag: "GAMES",
 		img: "images/changed/coc-rpg.jpg",
 		alt: "Call of Cthulhu RPG cover",
 		title: "Call of Cthulhu (RPG)"
 	},
 	{
 		year: 1999,
-		tag: "GAME",
+		tag: "GAMES",
 		img: "images/changed/sh1.png",
 		alt: "Silent Hill cover",
 		title: "Silent Hill"
 	},
 	{
 		year: 1999,
-		tag: "GAME",
+		tag: "GAMES",
 		img: "images/changed/re3.png",
 		alt: "Resident Evil 3: Nemesis cover",
 		title: "Resident Evil 3: Nemesis"
 	},
 	{
 		year: 2008,
-		tag: "GAME",
+		tag: "GAMES",
 		img: "images/changed/dixit.jpg",
 		alt: "Dixit board game box",
 		title: "Dixit"
 	},
 	{
 		year: 2010,
-		tag: "GAME",
+		tag: "GAMES",
 		img: "images/changed/7wonders.png",
 		alt: "7 Wonders board game box",
 		title: "7 Wonders"
 	},
 	{
 		year: 2012,
-		tag: "GAME",
+		tag: "GAMES",
 		img: "images/changed/clash-of-cultures.jpg",
 		alt: "Clash of Cultures board game box",
 		title: "Clash of Cultures"
 	},
 	{
 		year: 2014,
-		tag: "GAME",
+		tag: "GAMES",
 		img: "images/changed/deception.jpg",
 		alt: "Deception: Murder in Hong Kong board game box",
 		title: "Deception: Murder in Hong Kong"
 	},
 	{
 		year: 2019,
-		tag: "GAME",
+		tag: "GAMES",
 		img: "images/changed/disco-elysium.jpg",
 		alt: "Disco Elysium key art",
 		title: "Disco Elysium"
 	},
 	{
 		year: 2023,
-		tag: "GAME",
+		tag: "GAMES",
 		img: "images/changed/bg3.jpg",
 		alt: "Baldur's Gate 3 key art",
 		title: "Baldur's Gate 3"
 	},
 	{
 		year: 2024,
-		tag: "GAME",
+		tag: "GAMES",
 		img: "images/changed/indika.jpg",
 		alt: "INDIKA key art",
 		title: "INDIKA"
