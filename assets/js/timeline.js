@@ -4,13 +4,20 @@
 
    Markup on the page:
      <div class="tl-mount" data-source="MEMORIES" data-variant="feed"></div>
-     <div class="tl-mount" data-source="ART"       data-variant="cards"></div>
-   `data-source` names a global (window.MEMORIES / window.ART) shipped by
-   assets/data/*.js. Entries sharing a `year` are grouped in array order.
+     <div class="tl-mount" data-source="MUSIC"     data-variant="cards"></div>
+     <div class="tl-mount" data-source="ART"       data-variant="grid"></div>
+   `data-source` names a global (window.MEMORIES / window.MUSIC / window.ART)
+   shipped by assets/data/*.js. The feed and cards variants group entries
+   sharing a `year` under one marker on a timeline spine, in array order;
+   the grid variant ignores `year` entirely and lays every entry out as an
+   equal square card, in array order — use it when the year would be
+   misleading (e.g. a work's release date, not when it mattered to you).
 
-   Item fields: year (required), img, alt, text, and either place/date
-   (feed) or title/tag (cards). `title` / `text` are inserted as HTML;
-   everything else as plain text.
+   Item fields: year (required for feed/cards), img, alt, and either
+   place/date/text (feed) or title/tag/text (cards and grid, text optional
+   — cards without it render compact, title/tag only; grid never shows
+   text). `title` / `text` are inserted as HTML; everything else as plain
+   text.
 
    - The photo lightbox wires up only if the page has #lightbox and one or
      more <button class="memory-photo"> elements were rendered.
@@ -80,7 +87,7 @@
 	}
 
 	function artworkNode(it) {
-		var card = el('div', 'tl-card');
+		var card = el('div', 'tl-card' + (it.text ? '' : ' tl-card-compact'));
 
 		var img = el('img');
 		img.src = it.img;
@@ -100,16 +107,50 @@
 		}
 		cardBody.appendChild(head);
 
-		var p = el('p');
-		p.innerHTML = it.text || '';
-		cardBody.appendChild(p);
+		if (it.text) {
+			var p = el('p');
+			p.innerHTML = it.text;
+			cardBody.appendChild(p);
+		}
 
 		card.appendChild(cardBody);
 		return card;
 	}
 
+	function gridCardNode(it) {
+		var card = el('div', 'tl-grid-card');
+
+		var imgWrap = el('div', 'tl-grid-card-img');
+		var img = el('img');
+		img.src = it.img;
+		img.alt = it.alt || it.title || '';
+		imgWrap.appendChild(img);
+		card.appendChild(imgWrap);
+
+		var body = el('div', 'tl-grid-card-body');
+		var h3 = el('h3');
+		h3.innerHTML = it.title || '';
+		body.appendChild(h3);
+		if (it.tag) {
+			var tag = el('span', 'tl-tag');
+			tag.textContent = it.tag;
+			body.appendChild(tag);
+		}
+		card.appendChild(body);
+
+		return card;
+	}
+
 	// --- Timeline builder ----------------------------------------------
 	function buildTimeline(items, variant) {
+		if (variant === 'grid') {
+			var grid = el('div', 'tl-grid');
+			items.forEach(function (it) { grid.appendChild(gridCardNode(it)); });
+			var gridFrag = document.createDocumentFragment();
+			gridFrag.appendChild(grid);
+			return gridFrag;
+		}
+
 		var frag = document.createDocumentFragment();
 		var years = uniqueYears(items);
 		var isFeed = variant === 'feed';
@@ -155,7 +196,7 @@
 	});
 
 	// --- Scroll-reveal -------------------------------------------------
-	var entries = document.querySelectorAll('.tl-entry');
+	var entries = document.querySelectorAll('.tl-entry, .tl-grid-card');
 	if ('IntersectionObserver' in window) {
 		var io = new IntersectionObserver(function (obs) {
 			obs.forEach(function (e) {

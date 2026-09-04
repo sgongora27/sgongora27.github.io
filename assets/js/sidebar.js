@@ -1,7 +1,7 @@
 /* Shared sidebar / navbar — single source for all pages.
 
    Each page ships an empty <section id="header"></section> and
-   <body data-nav="about | memories | art">, then loads this script
+   <body data-nav="about | memories | art | music">, then loads this script
    *before* jquery/main.js so the HTML5UP chrome sees a populated sidebar.
 
    Edit the markup here once; every page picks it up. */
@@ -9,7 +9,7 @@
 	var host = document.getElementById('header');
 	if (!host) { return; }
 
-	var LAST_UPDATED = '31 August 2026';
+	var LAST_UPDATED = '04 September 2026';
 
 	var nav = document.body.getAttribute('data-nav') || '';
 	// in-page anchors on the home page, cross-page links everywhere else
@@ -33,6 +33,7 @@
 				'</li>',
 				'<li><a href="memories.html"' + active('memories') + '>Memories</a></li>',
 				'<li><a href="art.html"' + active('art') + '>Art that shaped me</a></li>',
+				'<li><a href="music.html"' + active('music') + '>Music</a></li>',
 			'</ul>',
 		'</nav>',
 		'<footer>',

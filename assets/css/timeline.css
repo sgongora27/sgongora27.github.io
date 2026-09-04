@@ -145,6 +145,22 @@ html {
 	transition: transform 0.2s ease-in-out, box-shadow 0.2s ease-in-out, border-color 0.2s ease-in-out;
 }
 
+/* compact card (no description — image, title/tag only; art.html) */
+.tl-card-compact {
+	align-items: center;
+	padding: 0.8rem 1.2rem;
+}
+
+.tl-card-compact img {
+	width: 72px;
+	min-width: 72px;
+	height: 72px;
+}
+
+.tl-card-compact .tl-card-head {
+	margin-bottom: 0;
+}
+
 /* interactive card (opens a modal) */
 button.tl-card {
 	cursor: pointer;
@@ -160,10 +176,10 @@ button.tl-card:focus-visible {
 
 .tl-card img {
 	display: block;
-	width: 108px;
-	min-width: 108px;
-	height: 150px;
-	object-fit: cover;
+	width: 120px;
+	min-width: 120px;
+	height: 120px;
+	object-fit: contain;
 	border-radius: 8px;
 	background: var(--tl-img-bg);
 }
@@ -222,6 +238,74 @@ button.tl-card:focus-visible {
 	font-size: 0.82em;
 	letter-spacing: 0.06em;
 	color: var(--tl-accent);
+}
+
+/* ============================================================= */
+/*  Grid variant (art.html): square cards, no year/spine — for a  */
+/*  collection where chronology isn't the point.                 */
+/* ============================================================= */
+
+.tl-grid {
+	display: grid;
+	grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+	gap: 2.2rem;
+	margin: 3rem 0 1rem;
+	padding: 0;
+}
+
+.tl-grid-card {
+	display: flex;
+	flex-direction: column;
+	border-radius: 16px;
+	border: 1px solid var(--tl-card-border);
+	background: var(--tl-card-bg);
+	padding: 1.2rem;
+	transition: transform 0.2s ease-in-out, box-shadow 0.2s ease-in-out, border-color 0.2s ease-in-out, opacity 0.6s ease-out;
+}
+
+.tl-grid-card:hover,
+.tl-grid-card:focus-visible {
+	transform: translateY(-3px);
+	border-color: var(--tl-accent-line);
+	box-shadow: 0 10px 26px var(--tl-shadow);
+	outline: none;
+}
+
+.tl-grid-card-img {
+	position: relative;
+	aspect-ratio: 1 / 1;
+	overflow: hidden;
+	border-radius: 10px;
+	background: var(--tl-img-bg);
+}
+
+.tl-grid-card-img img {
+	position: absolute;
+	inset: 0;
+	display: block;
+	width: 100%;
+	height: 100%;
+	object-fit: cover;
+}
+
+.tl-grid-card-body {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 0.6rem;
+	padding-top: 0.9rem;
+}
+
+.tl-grid-card-body h3 {
+	color: var(--tl-heading);
+	font-size: 1em;
+	line-height: 1.3em;
+	margin: 0;
+}
+
+.tl-grid-card-body .tl-tag {
+	flex: none;
+	margin: 0;
 }
 
 /* ============================================================= */
@@ -451,19 +535,26 @@ button.tl-card:focus-visible {
 }
 
 /* --- Scroll reveal --- */
-.tl-entry {
+.tl-entry,
+.tl-grid-card {
 	opacity: 0;
 	transform: translateY(24px);
+}
+
+/* .tl-grid-card already declares its own transition (hover lift included) */
+.tl-entry {
 	transition: opacity 0.6s ease-out, transform 0.6s ease-out;
 }
 
-.tl-entry.is-visible {
+.tl-entry.is-visible,
+.tl-grid-card.is-visible {
 	opacity: 1;
 	transform: translateY(0);
 }
 
 @media (prefers-reduced-motion: reduce) {
-	.tl-entry {
+	.tl-entry,
+	.tl-grid-card {
 		opacity: 1;
 		transform: none;
 		transition: none;
@@ -557,6 +648,15 @@ button.tl-card:focus-visible {
 	.tl-card img {
 		width: 100%;
 		height: 200px;
+	}
+
+	.tl-card-compact {
+		flex-direction: row;
+	}
+
+	.tl-card-compact img {
+		width: 72px;
+		height: 72px;
 	}
 
 	.tl-modal-inner {
