@@ -96,11 +96,11 @@ window.MEMORIES = [
 		text: "Finally. Galiza!"
 	},
 	{
-		year: 2016,
-		img: "images/memories/agus_2016.jpg",
+		year: 2017,
+		img: "images/memories/agus_2017.jpg",
 		alt: "With Agus",
 		place: "Montevideo, Uruguay",
-		date: "May 2016",
+		date: "May 2017",
 		text: "Agus and I, many years ago."
 	},
 	{
