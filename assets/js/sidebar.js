@@ -43,16 +43,58 @@
 		'</footer>'
 	].join('');
 
+	// --- Portrait: spins while hovered, alternating direction each hover:
+	//     anticlockwise first, then clockwise, and so on (see site.css)
+	var avatar = host.querySelector('.avatar');
+	var photo = avatar.querySelector('img');
+	var spinDir = 1;                                // flipped before first use
+
+	avatar.addEventListener('pointerenter', function (e) {
+		if (e.pointerType !== 'mouse') { return; }  // touch: no sticky hover spin
+		spinDir = -spinDir;                         // -1 = anticlockwise
+		avatar.style.setProperty('--spin', spinDir * 360 + 'deg');
+		photo.style.transition = '';
+		photo.style.transform = '';
+		avatar.classList.add('is-spinning');
+	});
+
+	avatar.addEventListener('pointerleave', function (e) {
+		if (!avatar.classList.contains('is-spinning')) { return; }
+		// freeze at the current angle, then finish the turn in the same
+		// direction and come to rest upright
+		var m = getComputedStyle(photo).transform;
+		var angle = 0;
+		if (m && m !== 'none' && window.DOMMatrix) {
+			var mx = new DOMMatrix(m);
+			angle = Math.atan2(mx.b, mx.a) * 180 / Math.PI;
+		}
+		var a = (angle + 360) % 360;                    // 0..360, clockwise
+		var from = spinDir > 0 ? a - 360 : a;           // so that 0 is ahead of us
+		if (a < 1 || a > 359) { from = 0; }             // already upright
+		var left = Math.abs(from);
+
+		avatar.classList.remove('is-spinning');
+		photo.style.transition = 'none';
+		photo.style.transform = 'rotate(' + from + 'deg)';
+		void photo.offsetWidth;                         // apply before animating
+		photo.style.transition = 'transform ' + (0.25 + left / 360 * 0.9).toFixed(2) +
+			's cubic-bezier(0.2, 0.6, 0.3, 1)';
+		photo.style.transform = 'rotate(0deg)';
+	});
+
 	// --- Display font for the sidebar lettering (see "Sidebar lettering" in site.css)
 	var font = document.createElement('link');
 	font.rel = 'stylesheet';
 	font.href = 'https://fonts.googleapis.com/css2?family=Josefin+Sans:wght@600;700&display=swap';
 	document.head.appendChild(font);
 
-	// --- Split the name and menu labels into per-letter spans so each
-	//     letter can animate on its own. Words stay unbreakable groups so
-	//     labels still wrap between words; a visually hidden copy keeps the
+	// --- Split the name into per-letter spans so it can type itself out on
+	//     load and re-type on hover. Words stay unbreakable groups so the
+	//     name still wraps between words; a visually hidden copy keeps the
 	//     full text for screen readers.
+	var TYPE_MS = 38;                           // one keystroke
+	var typingEnds = 0;
+
 	function splitLetters(el, startDelay) {
 		var text = el.textContent;
 		el.textContent = '';
@@ -66,32 +108,30 @@
 		wrap.className = 'lt';
 		wrap.setAttribute('aria-hidden', 'true');
 
-		var i = 0;
+		// t counts keystrokes, so the space between words costs one too
+		var t = 0;
 		text.split(' ').forEach(function (word, w) {
-			if (w > 0) { wrap.appendChild(document.createTextNode(' ')); }
+			if (w > 0) { wrap.appendChild(document.createTextNode(' ')); t++; }
 			var ws = document.createElement('span');
 			ws.className = 'lt__word';
 			for (var c = 0; c < word.length; c++) {
 				var s = document.createElement('span');
 				s.className = 'lt__ch';
 				s.textContent = word[c];
-				s.style.setProperty('--i', i);
-				s.style.setProperty('--d', startDelay + i * 22);
+				s.style.setProperty('--i', t);
+				s.style.setProperty('--d', startDelay + t * TYPE_MS);
 				ws.appendChild(s);
-				i++;
+				t++;
 			}
 			wrap.appendChild(ws);
 		});
 		el.appendChild(wrap);
+		typingEnds = Math.max(typingEnds, startDelay + t * TYPE_MS);
 	}
 
-	splitLetters(host.querySelector('#logo'), 80);
-	var links = host.querySelectorAll('#nav > ul > li > a');
-	for (var k = 0; k < links.length; k++) {
-		splitLetters(links[k], 260 + k * 90);
-	}
+	splitLetters(host.querySelector('#logo'), 150);
 
-	// entrance runs once; afterwards only the hover wave animates letters
+	// entrance types once; afterwards only the hover re-type animates
 	host.classList.add('is-entering');
-	setTimeout(function () { host.classList.remove('is-entering'); }, 1600);
+	setTimeout(function () { host.classList.remove('is-entering'); }, typingEnds + 300);
 })();

@@ -66,6 +66,35 @@ header.major h2 + p.tl-note {
 #header > header .avatar {
 	width: 5.5em;
 	margin-bottom: 1.5em;
+	/* the shadow sits on the frame, so it stays put while the photo turns */
+	box-shadow: 0 6px 16px rgba(0, 0, 0, 0.45), 0 0 0 2px rgba(217, 127, 86, 0.35);
+	transition: box-shadow 0.4s ease;
+}
+
+#header > header .avatar:hover {
+	box-shadow: 0 10px 24px rgba(0, 0, 0, 0.55), 0 0 0 2px rgba(217, 127, 86, 0.6);
+}
+
+/* while hovered the portrait spins, in a direction sidebar.js picks at
+   random (--spin is 360deg or -360deg). It speeds up over the first turn,
+   then keeps turning at a steady pace; the ease-in curve ends at exactly
+   the steady speed, so there's no jolt between the two. On mouse-out,
+   sidebar.js lets it finish its turn and settle upright. */
+#header > header .avatar.is-spinning img {
+	animation:
+		avatar-spin 1.6s cubic-bezier(0.4, 0, 0.7, 0.6),
+		avatar-spin 1.2s linear 1.6s infinite;
+}
+
+@keyframes avatar-spin {
+	from { transform: rotate(0deg); }
+	to   { transform: rotate(var(--spin, -360deg)); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+	#header > header .avatar.is-spinning img {
+		animation: none;
+	}
 }
 
 #header > header h1 {
@@ -362,35 +391,60 @@ header.major h2 + p.tl-note {
 	border: 0;
 }
 
+/* Typewriter lettering for the name: each letter is "struck" onto the
+   page and a block caret (::after) rides just behind the last typed
+   letter. --d = when this letter is typed on load (ms), --i = its
+   keystroke index for the hover re-type. */
 .lt__ch {
+	position: relative;
 	display: inline-block;
-	will-change: transform;
+	will-change: transform, opacity;
 }
 
-/* entrance: letters rise out of the page one after another */
+.lt__ch::after {
+	content: "";
+	position: absolute;
+	left: 100%;
+	top: 0.02em;
+	bottom: 0.14em;
+	width: 0.42em;
+	margin-left: 0.04em;
+	background: var(--tl-accent, #d97f56);
+	opacity: 0;
+	pointer-events: none;
+}
+
+/* --- on load: the name types itself out --- */
 #header.is-entering .lt__ch {
-	animation: lt-in 0.6s cubic-bezier(0.2, 0.7, 0.3, 1) both;
+	animation: lt-strike 0.16s ease-out both;
 	animation-delay: calc(var(--d) * 1ms);
 }
 
-/* hover: a wave runs through the word */
-#header:not(.is-entering) #logo:hover .lt__ch,
-#header:not(.is-entering) #nav > ul > li > a:hover .lt__ch,
-#header:not(.is-entering) #nav > ul > li > a:focus-visible .lt__ch {
-	animation: lt-wave 0.55s ease-in-out both;
+#header.is-entering .lt__ch::after {
+	animation: lt-caret 38ms steps(1);
+	animation-delay: calc(var(--d) * 1ms);
+}
+
+/* --- hover: the name is quickly re-typed --- */
+#header:not(.is-entering) #logo:hover .lt__ch {
+	animation: lt-strike 0.16s ease-out both;
 	animation-delay: calc(var(--i) * 30ms);
 }
 
-@keyframes lt-in {
-	from { opacity: 0; transform: translateY(0.5em) rotate(6deg); filter: blur(2px); }
-	to   { opacity: 1; transform: none; filter: none; }
+#header:not(.is-entering) #logo:hover .lt__ch::after {
+	animation: lt-caret 30ms steps(1);
+	animation-delay: calc(var(--i) * 30ms);
 }
 
-@keyframes lt-wave {
-	0%   { transform: none; }
-	35%  { transform: translateY(-0.3em) rotate(-4deg); }
-	70%  { transform: translateY(0.05em) rotate(1deg); }
-	100% { transform: none; }
+/* a key strike: the letter lands slightly low and squashed, then settles */
+@keyframes lt-strike {
+	0%   { opacity: 0; transform: translateY(0.12em) scale(0.86); }
+	1%   { opacity: 1; }
+	100% { opacity: 1; transform: none; }
+}
+
+@keyframes lt-caret {
+	0%, 100% { opacity: 1; }
 }
 
 /* the name glows faintly, like an ember */
@@ -401,7 +455,8 @@ header.major h2 + p.tl-note {
 
 @media (prefers-reduced-motion: reduce) {
 	#header > header h1,
-	#header .lt__ch {
+	#header .lt__ch,
+	#header .lt__ch::after {
 		animation: none !important;
 	}
 }
@@ -486,33 +541,6 @@ header.major h2 + p.tl-note {
 @keyframes dice-smoke {
 	from { opacity: 0.9; transform: translate(0, -6px) scale(0.6); }
 	to   { opacity: 0; transform: translate(var(--dx), var(--dy)) scale(2.6); }
-}
-
-/* ------------------------------------------------------------------ */
-/*  Home effects (assets/js/effects.js)                                */
-/* ------------------------------------------------------------------ */
-
-/* typewriter cursor */
-.tw-cursor {
-	display: inline-block;
-	width: 0.55em;
-	height: 1.1em;
-	margin-left: 1px;
-	vertical-align: text-bottom;
-	background: var(--tl-accent, #d97f56);
-	animation: tw-blink 1s steps(1) infinite;
-}
-
-.tw-cursor.is-done {
-	animation: tw-blink 1s steps(1) 2, tw-fade 0.6s ease 2s forwards;
-}
-
-@keyframes tw-blink {
-	50% { opacity: 0; }
-}
-
-@keyframes tw-fade {
-	to { opacity: 0; }
 }
 
 @media (prefers-reduced-motion: reduce) {
