@@ -123,55 +123,11 @@ header.major h2 + p.tl-note {
 	background: #74412d;
 }
 
-/* --- Sub-navigation: anchors to sections *within* the current page.  --- */
-/* --- Nested, centered, lighter, so they read as parts of this page   --- */
-/* --- rather than separate destinations.                              --- */
-#header > nav ul .subnav {
-	margin: 0.15em 0 0.5em 0;
-	padding: 0;
-	border: 0;
-	text-align: center;
-	font-size: 0.66em;   /* one scale for the whole sub-list */
-}
-
-#header > nav ul .subnav li + li {
-	border-top: 0;
-}
-
-#header > nav ul .subnav li a {
-	padding: 0.7em 1.5em;
-	font-size: 1em;
-	font-weight: 400;
-	letter-spacing: 0.05em;
-	text-transform: none;
-	color: rgba(255, 255, 255, 0.72) !important;
-}
-
-#header > nav ul .subnav li a:hover {
-	background: rgba(255, 255, 255, 0.07);
-	color: #ffffff !important;
-}
-
-#header > nav ul .subnav li a.active {
-	background: transparent;
-	color: #ffffff !important;
-	font-weight: 700;
-}
-
-/* no left block-bar for nested items; bold white text marks "current" */
-#header > nav ul .subnav li a.active::before {
-	display: none;
-}
-
 /* Mobile slide-out nav: keep the menu styling, a touch larger to tap */
 @media screen and (max-width: 736px) {
 	#header > nav ul li a {
 		font-size: 0.8em;
 		padding: 0.85em 1.5em;
-	}
-
-	#header > nav ul .subnav {
-		font-size: 0.78em;
 	}
 }
 
@@ -246,6 +202,15 @@ header.major h2 + p.tl-note {
 	line-height: 0;
 	will-change: transform;
 	-webkit-tap-highlight-color: transparent;
+	/* press-and-hold charges the die: no scrolling, selection or callout */
+	touch-action: none;
+	-webkit-user-select: none;
+	user-select: none;
+	-webkit-touch-callout: none;
+}
+
+.dice.is-charging {
+	cursor: grabbing;
 }
 
 .dice:hover,
@@ -294,10 +259,17 @@ header.major h2 + p.tl-note {
 	stroke-linejoin: round;
 }
 
+.dice__edge {
+	fill: none;
+	stroke: rgba(0, 0, 0, 0.28);
+	stroke-width: 2;
+	stroke-linecap: round;
+}
+
 .dice__num {
 	fill: #fff8f2;
 	font-family: var(--font-sans);
-	font-size: 30px;
+	font-size: 24px;
 	font-weight: 700;
 }
 
@@ -306,9 +278,26 @@ header.major h2 + p.tl-note {
 	animation: dice-bounce 1.6s infinite;
 }
 
-.dice.is-idle:hover .dice__body,
 .dice.is-idle:focus-visible .dice__body {
 	animation: dice-shake 0.45s ease-in-out infinite;
+}
+
+/* hover shake only with a real pointer: on touch screens :hover sticks
+   after a tap and the die would keep shaking once it lands */
+@media (hover: hover) and (pointer: fine) {
+	.dice.is-idle:hover .dice__body {
+		animation: dice-shake 0.45s ease-in-out infinite;
+	}
+}
+
+/* phones: a smaller die that covers less of the text */
+@media screen and (max-width: 736px) {
+	.dice {
+		left: 0.9em;
+		bottom: 0.6em;
+		width: 2.25em;
+		height: 2.25em;
+	}
 }
 
 @keyframes dice-bounce {
@@ -330,7 +319,183 @@ header.major h2 + p.tl-note {
 
 @media (prefers-reduced-motion: reduce) {
 	.dice.is-idle .dice__body,
-	.dice.is-idle:hover .dice__body {
+	.dice.is-idle:hover .dice__body,
+	.dice.is-idle:focus-visible .dice__body {
 		animation: none;
 	}
+}
+
+/* ------------------------------------------------------------------ */
+/*  Sidebar lettering (letters split by assets/js/sidebar.js)          */
+/* ------------------------------------------------------------------ */
+
+#header > header h1,
+#header > nav > ul > li > a {
+	/* geometric sans with a vintage touch: distinct from Lato, same family feel */
+	font-family: "Josefin Sans", var(--font-sans);
+}
+
+#header > header h1 {
+	font-size: 1.4em;
+	font-weight: 700;
+	letter-spacing: 0.03em;
+	line-height: 1.25;
+	animation: ember 5s ease-in-out infinite;
+}
+
+#header > nav > ul > li > a {
+	font-size: 0.78em;
+	font-weight: 600;
+	letter-spacing: 0.14em;
+	/* Josefin sits high on its baseline; nudge it back to optical centre */
+	padding-top: 1.05em;
+	padding-bottom: 0.8em;
+}
+
+.lt__word {
+	white-space: nowrap;
+}
+
+/* full label for screen readers; the split letters are aria-hidden */
+.lt__sr {
+	position: absolute;
+	width: 1px;
+	height: 1px;
+	margin: -1px;
+	padding: 0;
+	overflow: hidden;
+	clip: rect(0 0 0 0);
+	white-space: nowrap;
+	border: 0;
+}
+
+.lt__ch {
+	display: inline-block;
+	will-change: transform;
+}
+
+/* entrance: letters rise out of the page one after another */
+#header.is-entering .lt__ch {
+	animation: lt-in 0.6s cubic-bezier(0.2, 0.7, 0.3, 1) both;
+	animation-delay: calc(var(--d) * 1ms);
+}
+
+/* hover: a wave runs through the word */
+#header:not(.is-entering) #logo:hover .lt__ch,
+#header:not(.is-entering) #nav > ul > li > a:hover .lt__ch,
+#header:not(.is-entering) #nav > ul > li > a:focus-visible .lt__ch {
+	animation: lt-wave 0.55s ease-in-out both;
+	animation-delay: calc(var(--i) * 30ms);
+}
+
+@keyframes lt-in {
+	from { opacity: 0; transform: translateY(0.5em) rotate(6deg); filter: blur(2px); }
+	to   { opacity: 1; transform: none; filter: none; }
+}
+
+@keyframes lt-wave {
+	0%   { transform: none; }
+	35%  { transform: translateY(-0.3em) rotate(-4deg); }
+	70%  { transform: translateY(0.05em) rotate(1deg); }
+	100% { transform: none; }
+}
+
+/* the name glows faintly, like an ember */
+@keyframes ember {
+	0%, 100% { text-shadow: 0 0 10px rgba(217, 127, 86, 0.18); }
+	50%      { text-shadow: 0 0 16px rgba(217, 127, 86, 0.42); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+	#header > header h1,
+	#header .lt__ch {
+		animation: none !important;
+	}
+}
+
+/* ------------------------------------------------------------------ */
+/*  Dice: critical roll (natural 8)                                    */
+/* ------------------------------------------------------------------ */
+
+.dice.is-crit svg {
+	animation: dice-crit-glow 0.9s ease-out;
+}
+
+@keyframes dice-crit-glow {
+	0%   { filter: drop-shadow(0 3px 3px rgba(0, 0, 0, 0.25)); }
+	25%  { filter: drop-shadow(0 0 10px rgba(255, 196, 140, 0.95)) brightness(1.25); }
+	100% { filter: drop-shadow(0 3px 3px rgba(0, 0, 0, 0.25)); }
+}
+
+.dice-spark {
+	position: fixed;
+	z-index: 9001;
+	width: 5px;
+	height: 5px;
+	margin: -2.5px 0 0 -2.5px;
+	border-radius: 50%;
+	background: #ffd2a8;
+	box-shadow: 0 0 6px 2px rgba(217, 127, 86, 0.8);
+	pointer-events: none;
+	animation: dice-spark 0.75s cubic-bezier(0.15, 0.7, 0.3, 1) both;
+}
+
+@keyframes dice-spark {
+	from { transform: translate(0, 0) scale(1); opacity: 1; }
+	to   { transform: translate(var(--dx), var(--dy)) scale(0.2); opacity: 0; }
+}
+
+.dice-crit {
+	position: fixed;
+	z-index: 9001;
+	transform: translate(-50%, -50%);
+	pointer-events: none;
+	font-family: "Josefin Sans", var(--font-sans);
+	font-size: 1.1em;
+	font-weight: 700;
+	letter-spacing: 0.12em;
+	color: #ffd2a8;
+	text-shadow: 0 0 10px rgba(217, 127, 86, 0.9), 0 2px 2px rgba(0, 0, 0, 0.6);
+	white-space: nowrap;
+	animation: dice-crit-text 1.4s ease-out both;
+}
+
+@keyframes dice-crit-text {
+	0%   { opacity: 0; transform: translate(-50%, -50%) scale(0.5); }
+	15%  { opacity: 1; transform: translate(-50%, -150%) scale(1.25); }
+	30%  { transform: translate(-50%, -160%) scale(1); }
+	75%  { opacity: 1; }
+	100% { opacity: 0; transform: translate(-50%, -260%) scale(1); }
+}
+
+/* ------------------------------------------------------------------ */
+/*  Home effects (assets/js/effects.js)                                */
+/* ------------------------------------------------------------------ */
+
+/* typewriter cursor */
+.tw-cursor {
+	display: inline-block;
+	width: 0.55em;
+	height: 1.1em;
+	margin-left: 1px;
+	vertical-align: text-bottom;
+	background: var(--tl-accent, #d97f56);
+	animation: tw-blink 1s steps(1) infinite;
+}
+
+.tw-cursor.is-done {
+	animation: tw-blink 1s steps(1) 2, tw-fade 0.6s ease 2s forwards;
+}
+
+@keyframes tw-blink {
+	50% { opacity: 0; }
+}
+
+@keyframes tw-fade {
+	to { opacity: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.dice-spark { display: none; }
+	.dice-crit { animation: none; transform: translate(-50%, -160%); }
 }

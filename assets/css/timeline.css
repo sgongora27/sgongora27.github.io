@@ -339,8 +339,11 @@ button.tl-card:focus-visible {
 	overscroll-behavior-x: contain;
 	padding: 0.7rem 0;
 	margin-bottom: 1.25rem;
-	background: var(--tl-page-bg);
-	border-bottom: 1px solid var(--tl-accent-line);
+	/* no solid band: the page texture shows through; a light blur keeps
+	   the chips readable while content scrolls underneath */
+	background: transparent;
+	-webkit-backdrop-filter: blur(6px);
+	backdrop-filter: blur(6px);
 	scrollbar-width: thin;
 	scrollbar-color: var(--tl-accent-line) transparent;
 }
