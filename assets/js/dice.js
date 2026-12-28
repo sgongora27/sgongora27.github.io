@@ -114,7 +114,7 @@
 		requestAnimationFrame(step);
 	}
 
-	// natural 8: sparks + "CRITICAL HIT!"; natural 1: smoke + "CRITICAL MISS!"
+	// natural 8: glow + sparks + "CRITICAL!"; natural 1: grey die + smoke
 	function crit(hit) {
 		var r = btn.getBoundingClientRect();
 		var cx = r.left + r.width / 2, cy = r.top + r.height / 2;
@@ -153,14 +153,17 @@
 			}
 		}
 
-		var label = document.createElement('span');
-		label.className = 'dice-crit' + (hit ? '' : ' is-miss');
-		label.textContent = hit ? 'CRITICAL HIT!' : 'CRITICAL MISS!';
-		label.setAttribute('role', 'status');
-		spawn(label, 1700);
-		// keep the (long) label on screen when the die sits near an edge
-		var half = label.offsetWidth / 2 + 8;
-		label.style.left = Math.min(Math.max(cx, half), window.innerWidth - half) + 'px';
+		// only a natural 8 gets a word; a 1 speaks through the die alone
+		if (hit) {
+			var label = document.createElement('span');
+			label.className = 'dice-crit';
+			label.textContent = 'CRITICAL!';
+			label.setAttribute('role', 'status');
+			spawn(label, 1500);
+			// keep the label on screen when the die sits near an edge
+			var half = label.offsetWidth / 2 + 8;
+			label.style.left = Math.min(Math.max(cx, half), window.innerWidth - half) + 'px';
+		}
 
 		var cls = hit ? 'is-crit' : 'is-fumble';
 		btn.classList.add(cls);
