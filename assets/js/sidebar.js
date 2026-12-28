@@ -12,8 +12,9 @@
 	var LAST_UPDATED = '28 December 2026';
 
 	var nav = document.body.getAttribute('data-nav') || '';
-	// in-page anchors on the home page, cross-page links everywhere else
-	var home = nav === 'about' ? '' : 'index.html';
+	// on the home page "Home" scrolls to the top; elsewhere it goes to the
+	// site root, so the address bar shows "/" rather than "/index.html#Intro"
+	var homeHref = nav === 'about' ? '#Intro' : './';
 	function active(name) { return nav === name ? ' class="active"' : ''; }
 
 	host.innerHTML = [
@@ -24,7 +25,7 @@
 		'</header>',
 		'<nav id="nav">',
 			'<ul>',
-				'<li><a href="' + home + '#Intro"' + active('about') + '>Home</a></li>',
+				'<li><a href="' + homeHref + '"' + active('about') + '>Home</a></li>',
 				'<li><a href="memories.html"' + active('memories') + '>Memories</a></li>',
 				'<li><a href="art.html"' + active('art') + '>Art that shaped me</a></li>',
 				'<li><a href="music.html"' + active('music') + '>Music</a></li>',

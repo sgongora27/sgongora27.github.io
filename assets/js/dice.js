@@ -1,4 +1,4 @@
-/* Bouncing d12 in the bottom-left corner.
+/* Bouncing d8 in the bottom-left corner.
    - idle: bounces in place (CSS animation on .dice__body)
    - hover: shakes (CSS)
    - click: thrown upwards, falls with gravity, bounces off the floor and
@@ -7,25 +7,21 @@
      hold, the higher the throw, up to MAX_HANG seconds in the air.
    Styles live in site.css (section "Dice"). */
 (function () {
-	// dodecahedron seen face-on: a decagon outline, the front face as an
-	// upright pentagon, and five spokes splitting the ring into side faces
-	var OUTLINE = '50,4 77.04,12.79 93.75,35.79 93.75,64.21 77.04,87.21 ' +
-		'50,96 22.96,87.21 6.25,64.21 6.25,35.79 22.96,12.79';
-	var FRONT = '50,25 73.78,42.28 64.69,70.23 35.31,70.23 26.22,42.28';
-	var EDGES = 'M50,25L50,4 M73.78,42.28L93.75,35.79 M64.69,70.23L77.04,87.21 ' +
-		'M35.31,70.23L22.96,87.21 M26.22,42.28L6.25,35.79';
+	// octahedron seen face-on: a hexagon outline, the front face as an
+	// upright triangle and three shaded side faces around it
+	var OUTLINE = '50,4 89.8,27 89.8,73 50,96 10.2,73 10.2,27';
+	var FRONT = '50,4 89.8,73 10.2,73';
 
 	var btn = document.createElement('button');
 	btn.type = 'button';
 	btn.className = 'dice is-idle';
-	btn.setAttribute('aria-label', 'Roll the d12');
+	btn.setAttribute('aria-label', 'Roll the d8');
 	btn.innerHTML =
 		'<span class="dice__body">' +
 			'<svg viewBox="0 0 100 100" aria-hidden="true">' +
 				'<polygon class="dice__side" points="' + OUTLINE + '" />' +
-				'<path class="dice__edge" d="' + EDGES + '" />' +
 				'<polygon class="dice__face" points="' + FRONT + '" />' +
-				'<text class="dice__num" x="50" y="58.5" text-anchor="middle"></text>' +
+				'<text class="dice__num" x="50" y="61" text-anchor="middle"></text>' +
 			'</svg>' +
 		'</span>';
 	document.body.appendChild(btn);
@@ -40,11 +36,11 @@
 
 	function randomFace() {
 		var n;
-		do { n = 1 + Math.floor(Math.random() * 12); } while (n === current);
+		do { n = 1 + Math.floor(Math.random() * MAX); } while (n === current);
 		showFace(n);
 	}
 
-	var MAX = 12;
+	var MAX = 8;
 	showFace(MAX);
 
 	var reduceMotion = window.matchMedia &&
@@ -118,13 +114,13 @@
 		requestAnimationFrame(step);
 	}
 
-	// natural 12: a burst of sparks and a floating "CRIT!"
-	function crit() {
+	// natural 8: sparks + "CRITICAL HIT!"; natural 1: smoke + "CRITICAL MISS!"
+	function crit(hit) {
 		var r = btn.getBoundingClientRect();
 		var cx = r.left + r.width / 2, cy = r.top + r.height / 2;
 
-		function spawn(node, life) {
-			node.style.left = cx + 'px';
+		function spawn(node, life, x) {
+			node.style.left = (x === undefined ? cx : x) + 'px';
 			node.style.top = cy + 'px';
 			document.body.appendChild(node);
 			setTimeout(function () {
@@ -133,26 +129,48 @@
 		}
 
 		if (!reduceMotion) {
-			for (var s = 0; s < 16; s++) {
-				var a = (s / 16) * Math.PI * 2 + Math.random() * 0.4;
-				var d = 34 + Math.random() * 46;
-				var sp = document.createElement('span');
-				sp.className = 'dice-spark';
-				sp.style.setProperty('--dx', Math.cos(a) * d + 'px');
-				sp.style.setProperty('--dy', Math.sin(a) * d - 18 + 'px');
-				sp.style.animationDelay = Math.random() * 80 + 'ms';
-				spawn(sp, 1000);
+			if (hit) {
+				for (var s = 0; s < 16; s++) {
+					var a = (s / 16) * Math.PI * 2 + Math.random() * 0.4;
+					var d = 34 + Math.random() * 46;
+					var sp = document.createElement('span');
+					sp.className = 'dice-spark';
+					sp.style.setProperty('--dx', Math.cos(a) * d + 'px');
+					sp.style.setProperty('--dy', Math.sin(a) * d - 18 + 'px');
+					sp.style.animationDelay = Math.random() * 80 + 'ms';
+					spawn(sp, 1000);
+				}
+			} else {
+				// a few sad puffs of smoke drifting up
+				for (var p = 0; p < 6; p++) {
+					var puff = document.createElement('span');
+					puff.className = 'dice-smoke';
+					puff.style.setProperty('--dx', (Math.random() - 0.5) * 40 + 'px');
+					puff.style.setProperty('--dy', -(40 + Math.random() * 40) + 'px');
+					puff.style.animationDelay = p * 90 + 'ms';
+					spawn(puff, 1700);
+				}
 			}
 		}
 
 		var label = document.createElement('span');
-		label.className = 'dice-crit';
-		label.textContent = 'CRIT!';
+		label.className = 'dice-crit' + (hit ? '' : ' is-miss');
+		label.textContent = hit ? 'CRITICAL HIT!' : 'CRITICAL MISS!';
 		label.setAttribute('role', 'status');
-		spawn(label, 1500);
+		spawn(label, 1700);
+		// keep the (long) label on screen when the die sits near an edge
+		var half = label.offsetWidth / 2 + 8;
+		label.style.left = Math.min(Math.max(cx, half), window.innerWidth - half) + 'px';
 
-		btn.classList.add('is-crit');
-		setTimeout(function () { btn.classList.remove('is-crit'); }, 900);
+		var cls = hit ? 'is-crit' : 'is-fumble';
+		btn.classList.add(cls);
+		setTimeout(function () { btn.classList.remove(cls); }, hit ? 900 : 1400);
+	}
+
+	function checkCrit(delay) {
+		if (current !== MAX && current !== 1) { return; }
+		var hit = current === MAX;
+		if (delay) { setTimeout(function () { crit(hit); }, delay); } else { crit(hit); }
 	}
 
 	function settle() {
@@ -161,7 +179,7 @@
 		rot = Math.round(rot / 360) * 360;      // come to rest upright
 		btn.classList.add('is-landing');
 		render();
-		if (current === MAX) { setTimeout(crit, 250); }
+		checkCrit(250);
 		landTimer = setTimeout(function () {
 			landTimer = 0;
 			btn.classList.remove('is-landing', 'is-flying');
@@ -175,7 +193,7 @@
 	function throwDie(power) {
 		if (reduceMotion) {
 			randomFace();
-			if (current === MAX) { crit(); }
+			checkCrit(0);
 			return;
 		}
 

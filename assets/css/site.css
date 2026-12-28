@@ -259,17 +259,10 @@ header.major h2 + p.tl-note {
 	stroke-linejoin: round;
 }
 
-.dice__edge {
-	fill: none;
-	stroke: rgba(0, 0, 0, 0.28);
-	stroke-width: 2;
-	stroke-linecap: round;
-}
-
 .dice__num {
 	fill: #fff8f2;
 	font-family: var(--font-sans);
-	font-size: 24px;
+	font-size: 30px;
 	font-weight: 700;
 }
 
@@ -468,6 +461,47 @@ header.major h2 + p.tl-note {
 	100% { opacity: 0; transform: translate(-50%, -260%) scale(1); }
 }
 
+/* --- critical miss (natural 1): grey, deflated, a little smoke --- */
+.dice-crit.is-miss {
+	color: #a9a39f;
+	text-shadow: 0 2px 2px rgba(0, 0, 0, 0.6);
+	animation: dice-miss-text 1.6s ease-in-out both;
+}
+
+@keyframes dice-miss-text {
+	0%   { opacity: 0; transform: translate(-50%, -220%) rotate(0); }
+	15%  { opacity: 1; transform: translate(-50%, -160%) rotate(0); }
+	30%  { transform: translate(-50%, -175%) rotate(-3deg); }
+	55%  { opacity: 1; transform: translate(-50%, -160%) rotate(4deg); }
+	100% { opacity: 0; transform: translate(-50%, -90%) rotate(9deg); }
+}
+
+.dice.is-fumble svg {
+	animation: dice-fumble 1.4s ease-in-out;
+}
+
+@keyframes dice-fumble {
+	0%, 100% { filter: drop-shadow(0 3px 3px rgba(0, 0, 0, 0.25)); }
+	20%, 70% { filter: drop-shadow(0 3px 3px rgba(0, 0, 0, 0.25)) grayscale(0.85) brightness(0.75); }
+}
+
+.dice-smoke {
+	position: fixed;
+	z-index: 9001;
+	width: 14px;
+	height: 14px;
+	margin: -7px 0 0 -7px;
+	border-radius: 50%;
+	background: radial-gradient(circle, rgba(170, 160, 152, 0.55), rgba(170, 160, 152, 0) 70%);
+	pointer-events: none;
+	animation: dice-smoke 1.3s ease-out both;
+}
+
+@keyframes dice-smoke {
+	from { opacity: 0.9; transform: translate(0, -6px) scale(0.6); }
+	to   { opacity: 0; transform: translate(var(--dx), var(--dy)) scale(2.6); }
+}
+
 /* ------------------------------------------------------------------ */
 /*  Home effects (assets/js/effects.js)                                */
 /* ------------------------------------------------------------------ */
@@ -496,6 +530,8 @@ header.major h2 + p.tl-note {
 }
 
 @media (prefers-reduced-motion: reduce) {
-	.dice-spark { display: none; }
-	.dice-crit { animation: none; transform: translate(-50%, -160%); }
+	.dice-spark,
+	.dice-smoke { display: none; }
+	.dice-crit,
+	.dice-crit.is-miss { animation: none; transform: translate(-50%, -160%); }
 }

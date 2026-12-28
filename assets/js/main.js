@@ -81,8 +81,14 @@
 				.each(function() {
 
 					var	$this = $(this),
-						id = $this.attr('href'),
-						$section = $(id);
+						id = $this.attr('href');
+
+					// Not an in-page anchor (e.g. "./" or "art.html")? Bail before
+					// jQuery tries to read it as a selector.
+						if (!id || id.charAt(0) != '#')
+							return;
+
+					var $section = $(id);
 
 					// No section for this link? Bail.
 						if ($section.length < 1)
