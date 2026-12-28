@@ -9,7 +9,7 @@
 	var host = document.getElementById('header');
 	if (!host) { return; }
 
-	var LAST_UPDATED = '04 September 2026';
+	var LAST_UPDATED = '28 December 2026';
 
 	var nav = document.body.getAttribute('data-nav') || '';
 	// in-page anchors on the home page, cross-page links everywhere else

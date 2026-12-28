@@ -179,8 +179,13 @@ header.major h2 + p.tl-note {
    --- not as separate pages: shared rhythm, hairline dividers, --- */
 /* --- and a short accent bar that marks each heading as a section label. --- */
 #main > section {
-	padding: 2.25em 0;
+	padding: 1em 0;
 	border-top: 1px solid var(--page-hairline, rgba(116, 65, 45, 0.16));
+}
+
+/* the last list/paragraph of a section shouldn't add extra gap below it */
+#main > section > .container > :last-child {
+	margin-bottom: 0;
 }
 
 #main > section:first-child {
