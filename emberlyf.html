@@ -1,0 +1,648 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+	<meta charset="utf-8" />
+	<meta name="viewport" content="width=device-width, initial-scale=1" />
+	<title>Emberlyf</title>
+	<meta name="description" content="Emberlyf — solo music project by Santiago Góngora." />
+	<link rel="preconnect" href="https://fonts.googleapis.com" />
+	<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Courier+Prime:ital@0;1&display=swap" />
+	<style>
+		/* Emberlyf — a standalone page, deliberately separate from the
+		   main site's template: black, grainy, quiet. */
+
+		:root {
+			--bg: #000000;
+			--ink: #e9e4df;
+			--muted: rgba(233, 228, 223, 0.42);
+			--faint: rgba(233, 228, 223, 0.16);
+			--ember: #ff9a5a;
+			--mono: "Courier Prime", "Courier New", ui-monospace, monospace;
+			--mx: 50vw;
+			--my: 45vh;
+		}
+
+		* { box-sizing: border-box; }
+
+		html, body {
+			margin: 0;
+			height: 100%;
+			background: var(--bg);
+			color: var(--ink);
+			font-family: var(--mono);
+			-webkit-font-smoothing: antialiased;
+		}
+
+		html { scroll-behavior: smooth; }
+
+		body {
+			min-height: 100vh;
+			min-height: 100dvh;
+			overflow-x: hidden;
+		}
+
+		a { color: inherit; }
+
+		/* ---------- atmosphere layers (all behind the content) ---------- */
+
+		.layer {
+			position: fixed;
+			inset: 0;
+			pointer-events: none;
+		}
+
+		/* slow drifting fog */
+		.fog {
+			background:
+				radial-gradient(ellipse 50% 40% at 30% 60%, rgba(120, 110, 105, 0.05), transparent 70%),
+				radial-gradient(ellipse 45% 35% at 70% 40%, rgba(90, 85, 95, 0.045), transparent 70%);
+			filter: blur(20px);
+			animation: drift 38s ease-in-out infinite alternate;
+		}
+
+		@keyframes drift {
+			from { transform: translate3d(-4%, 2%, 0) scale(1); }
+			to   { transform: translate3d(4%, -3%, 0) scale(1.12); }
+		}
+
+		/* a faint light that follows the pointer, like a lantern in the dark */
+		.lantern {
+			background: radial-gradient(circle 32vmax at var(--mx) var(--my),
+				rgba(255, 236, 220, 0.035), transparent 70%);
+		}
+
+		/* embers drifting up (canvas, drawn by the script below) */
+		#embers { width: 100%; height: 100%; }
+
+		/* film grain, jittered every few frames */
+		.grain {
+			inset: -50%;
+			background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 0.07 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+			animation: grain 0.9s steps(6) infinite;
+		}
+
+		@keyframes grain {
+			0%   { transform: translate(0, 0); }
+			20%  { transform: translate(-3%, 2%); }
+			40%  { transform: translate(2%, -4%); }
+			60%  { transform: translate(-4%, -1%); }
+			80%  { transform: translate(3%, 3%); }
+			100% { transform: translate(-1%, -3%); }
+		}
+
+		.vignette {
+			background: radial-gradient(ellipse 75% 70% at 50% 50%, transparent 40%, rgba(0, 0, 0, 0.95) 100%);
+		}
+
+		/* ---------- content ---------- */
+
+		.back {
+			position: fixed;
+			top: 1.5rem;
+			left: 1.5rem;
+			z-index: 10;
+			display: inline-flex;
+			align-items: center;
+			gap: 0.6em;
+			padding: 0.5em 0.2em;
+			font-size: 0.78rem;
+			letter-spacing: 0.25em;
+			text-transform: lowercase;
+			text-decoration: none;
+			color: var(--muted);
+			transition: color 0.4s ease, letter-spacing 0.4s ease;
+		}
+
+		.back span {
+			display: inline-block;
+			transition: transform 0.4s ease;
+		}
+
+		.back:hover,
+		.back:focus-visible {
+			color: var(--ink);
+			letter-spacing: 0.32em;
+		}
+
+		.back:hover span,
+		.back:focus-visible span {
+			transform: translateX(-4px);
+		}
+
+		.back:focus-visible {
+			outline: 1px solid var(--muted);
+			outline-offset: 6px;
+		}
+
+		/* everything on one screen: logo, then the EP title and player */
+		main {
+			position: relative;
+			z-index: 2;
+			min-height: 100vh;
+			min-height: 100dvh;
+			display: flex;
+			flex-direction: column;
+			align-items: center;
+			justify-content: center;
+			gap: clamp(1.5rem, 5vh, 3.25rem);
+			padding: 4rem 1rem 2rem;
+		}
+
+		h1 { margin: 0; }
+
+		/* the logo: black letters on a transparent PNG, inverted to pale */
+		.logo {
+			position: relative;
+			width: min(520px, 78vw);
+		}
+
+		.logo img {
+			display: block;
+			width: 100%;
+			height: auto;
+			filter: grayscale(1) invert(1) brightness(0.92) contrast(1.15);
+		}
+
+		.logo .main {
+			opacity: 0;
+			animation: emerge 3.2s cubic-bezier(0.2, 0.6, 0.2, 1) 0.4s forwards;
+		}
+
+		/* reverb: copies of the logo ripple outward and fade, forever */
+		.logo .echo {
+			position: absolute;
+			inset: 0;
+			opacity: 0;
+			animation: echo 7s ease-out infinite;
+		}
+
+		.logo .echo:nth-child(2) { animation-delay: 3.6s; }
+		.logo .echo:nth-child(3) { animation-delay: 7.1s; }
+
+		@keyframes emerge {
+			from { opacity: 0; filter: grayscale(1) invert(1) brightness(0.92) contrast(1.15) blur(14px); transform: scale(1.04); }
+			to   { opacity: 1; filter: grayscale(1) invert(1) brightness(0.92) contrast(1.15) blur(0); transform: none; }
+		}
+
+		@keyframes echo {
+			0%   { opacity: 0;    transform: scale(1);    filter: grayscale(1) invert(1) blur(0); }
+			8%   { opacity: 0.22; }
+			100% { opacity: 0;    transform: scale(1.28); filter: grayscale(1) invert(1) blur(6px); }
+		}
+
+		@keyframes fade-in {
+			to { opacity: 1; }
+		}
+
+		/* ---------- the EP: Bandcamp player ---------- */
+
+		.release {
+			display: flex;
+			flex-direction: column;
+			align-items: center;
+			gap: 1rem;
+			opacity: 0;
+			animation: surface 2.2s cubic-bezier(0.2, 0.6, 0.2, 1) 2.2s forwards;
+		}
+
+		/* surfaces out of the dark once the logo has appeared */
+		@keyframes surface {
+			from { opacity: 0; transform: translateY(14px); filter: blur(6px); }
+			to   { opacity: 1; transform: none; filter: none; }
+		}
+
+		.release .intro {
+			max-width: 34em;
+			margin: 0 0 0.6rem;
+			font-size: 0.88rem;
+			line-height: 1.75;
+			letter-spacing: 0.02em;
+			text-align: center;
+			color: rgba(233, 228, 223, 0.66);
+		}
+
+		/* "I" leads back to the main site; it reads like the rest of the
+		   text, just underlined */
+		.release .intro a {
+			color: inherit;
+			text-decoration: underline;
+			text-underline-offset: 0.2em;
+		}
+
+		.release .kind {
+			margin: 0;
+			font-size: 0.68rem;
+			letter-spacing: 0.4em;
+			text-transform: uppercase;
+			color: var(--muted);
+		}
+
+		/* the player is a fixed 350x470 embed; the script scales it down
+		   (via --s) when the screen is too short or narrow to show it whole */
+		.player {
+			--s: 1;
+			width: calc(350px * var(--s));
+			height: calc(470px * var(--s));
+			box-shadow: 0 0 0 1px rgba(233, 228, 223, 0.08), 0 30px 80px rgba(0, 0, 0, 0.8),
+				0 0 60px rgba(255, 154, 90, 0.05);
+		}
+
+		.player iframe {
+			display: block;
+			border: 0;
+			width: 350px;
+			height: 470px;
+			transform: scale(var(--s));
+			transform-origin: top left;
+		}
+
+		/* ---------- small screens ---------- */
+
+		@media (max-width: 640px) {
+			.back { top: 1rem; left: 1rem; }
+		}
+
+		/* ---------- reduced motion: keep the mood, drop the movement ---------- */
+
+		@media (prefers-reduced-motion: reduce) {
+			.fog, .grain, .logo .echo { animation: none; }
+			.logo .echo { display: none; }
+			.logo .main, .release { animation: none; opacity: 1; }
+			#embers { display: none; }
+		}
+	</style>
+</head>
+<body>
+
+	<div class="layer fog" aria-hidden="true"></div>
+	<div class="layer lantern" aria-hidden="true"></div>
+	<div class="layer" aria-hidden="true"><canvas id="embers"></canvas></div>
+	<div class="layer grain" aria-hidden="true"></div>
+	<div class="layer vignette" aria-hidden="true"></div>
+
+	<a class="back" href="./"><span aria-hidden="true">&larr;</span> go back</a>
+
+	<main>
+		<h1 class="logo">
+			<img class="main" src="images/music/Emberlyf-Logo-1.png" alt="Emberlyf" />
+			<img class="echo" src="images/music/Emberlyf-Logo-1.png" alt="" aria-hidden="true" />
+			<img class="echo" src="images/music/Emberlyf-Logo-1.png" alt="" aria-hidden="true" />
+		</h1>
+
+		<section class="release" aria-label="Ever-reverberating Landscapes">
+			<p class="intro">Emberlyf is the solo project where <a href="./">I</a> try to turn images into sound. It's a personal quest to let my empirical experiences nourish the music.</p>
+			<p class="kind">Ever-reverberating Landscapes (2025)</p>
+			<div class="player">
+				<iframe src="https://bandcamp.com/EmbeddedPlayer/album=3193085126/size=large/bgcol=333333/linkcol=ff9a5a/tracklist=false/transparent=true/"
+					title="Ever-reverberating Landscapes by Emberlyf (Bandcamp player)" seamless><a href="https://emberlyf.bandcamp.com/album/ever-reverberating-landscapes">Ever-reverberating Landscapes by Emberlyf</a></iframe>
+			</div>
+		</section>
+	</main>
+
+	<script>
+	(function () {
+		/* fit the 350x470 player into whatever room is left on screen, so the
+		   logo and the player always share one view without scrolling */
+		var main = document.querySelector('main');
+		var logo = document.querySelector('.logo');
+		var release = document.querySelector('.release');
+		var player = document.querySelector('.player');
+
+		function fit() {
+			var ms = getComputedStyle(main);
+			var gapMain = parseFloat(ms.rowGap) || 0;
+			// everything in the release block except the player itself
+			// (intro text, title, gaps)
+			var extras = release.offsetHeight - player.offsetHeight;
+			var roomH = window.innerHeight
+				- parseFloat(ms.paddingTop) - parseFloat(ms.paddingBottom)
+				- logo.offsetHeight - gapMain - extras;
+			var roomW = main.clientWidth - parseFloat(ms.paddingLeft) - parseFloat(ms.paddingRight);
+			// below ~55% the player gets hard to use: let the page scroll instead
+			var s = Math.max(0.55, Math.min(1, roomH / 470, roomW / 350));
+			player.style.setProperty('--s', s.toFixed(3));
+		}
+
+		fit();
+		window.addEventListener('resize', fit);
+		// the logo's height is only known once the image has loaded
+		var img = logo.querySelector('img');
+		if (!img.complete) { img.addEventListener('load', fit); }
+		// the intro text can change height once the web font arrives
+		if (document.fonts && document.fonts.ready) { document.fonts.ready.then(fit); }
+	})();
+
+	(function () {
+		var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+		var root = document.documentElement;
+
+		/* lantern: eases toward the pointer */
+		var tx = innerWidth / 2, ty = innerHeight * 0.45, lx = tx, ly = ty;
+		window.addEventListener('pointermove', function (e) { tx = e.clientX; ty = e.clientY; });
+
+		function follow() {
+			lx += (tx - lx) * 0.06;
+			ly += (ty - ly) * 0.06;
+			root.style.setProperty('--mx', lx + 'px');
+			root.style.setProperty('--my', ly + 'px');
+			requestAnimationFrame(follow);
+		}
+		if (!reduce) { requestAnimationFrame(follow); }
+
+		/* embers: a handful of faint sparks rising and fading */
+		if (reduce) { return; }
+		var canvas = document.getElementById('embers');
+		var ctx = canvas.getContext('2d');
+		var w = 0, h = 0, dpr = 1, sparks = [];
+		var COUNT = 28;
+
+		function resize() {
+			dpr = Math.min(window.devicePixelRatio || 1, 2);
+			w = innerWidth; h = innerHeight;
+			canvas.width = w * dpr; canvas.height = h * dpr;
+			ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+		}
+
+		function spawn(s, anywhere) {
+			s.x = Math.random() * w;
+			s.y = anywhere ? Math.random() * h : h + 10;
+			s.r = 0.6 + Math.random() * 1.4;
+			s.vy = 8 + Math.random() * 18;              // px/s upward
+			s.sway = 10 + Math.random() * 25;
+			s.phase = Math.random() * Math.PI * 2;
+			s.life = 0;
+			s.max = 6 + Math.random() * 8;              // seconds
+			return s;
+		}
+
+		resize();
+		for (var i = 0; i < COUNT; i++) { sparks.push(spawn({}, true)); }
+		window.addEventListener('resize', resize);
+
+		/* ---- pointer trail: ember sparks ----
+		   Moving the mouse throws off embers; moving fast (or clicking) sets
+		   off a burst. */
+		var MAX_FX = 700;
+		var fx = [];
+		var SPARK_COLORS = ['255, 214, 150', '255, 170, 95', '255, 120, 55'];
+		var px = null, py = null, pt = 0;
+		var TRAIL_STEP = 16;                           // px of travel per trail ember
+		var travel = 0;
+
+		function addSpark(x, y, vx, vy, big) {
+			var a = Math.random() * Math.PI * 2;
+			var sp = (big ? 160 : 40) + Math.random() * (big ? 260 : 120);
+			fx.push({
+				x: x, y: y,
+				vx: Math.cos(a) * sp + vx * 0.2,
+				vy: Math.sin(a) * sp + vy * 0.2 - 40,
+				size: Math.random() < 0.3 ? 3 : 2,
+				color: SPARK_COLORS[Math.floor(Math.random() * SPARK_COLORS.length)],
+				life: 0, max: 0.5 + Math.random() * (big ? 1.1 : 0.7)
+			});
+		}
+
+		function explode(x, y, vx, vy, power) {
+			var n = Math.round(40 * power);
+			for (var j = 0; j < n; j++) { addSpark(x, y, vx, vy, true); }
+		}
+
+		window.addEventListener('pointermove', function (e) {
+			var now = performance.now();
+			if (px === null) { px = e.clientX; py = e.clientY; pt = now; return; }
+			var dx = e.clientX - px, dy = e.clientY - py;
+			var dist = Math.sqrt(dx * dx + dy * dy);
+			var secs = Math.max((now - pt) / 1000, 0.008);
+			var vx = dx / secs, vy = dy / secs, speed = dist / secs;
+
+			// a light trail: about one ember every ~20px of travel. Distance is
+			// accumulated across events, so slow movements leave embers too.
+			travel += dist;
+			var made = 0;
+			while (travel >= TRAIL_STEP && made < 6) {
+				travel -= TRAIL_STEP;
+				var f = dist ? 1 - travel / dist : 1;   // spot along this segment
+				f = Math.max(0, Math.min(1, f));
+				if (Math.random() < 0.8) { addSpark(px + dx * f, py + dy * f, vx, vy, false); }
+				made++;
+			}
+			if (made === 6) { travel = 0; }
+
+			// a sharp flick bursts into a small explosion
+			if (speed > 2600 && Math.random() < 0.35) {
+				explode(e.clientX, e.clientY, vx, vy, 0.6);
+			}
+
+			px = e.clientX; py = e.clientY; pt = now;
+		});
+
+		/* ---- click: a burning leaf ----
+		   Appears where you click, flutters down while a glowing edge eats it
+		   from the tip, shedding embers. On reaching the bottom it burns out
+		   quickly and is gone. */
+		var leaves = [];
+		var MAX_LEAVES = 8;
+
+		function addLeaf(x, y) {
+			// scatter the leaf a little around the click
+			x += (Math.random() - 0.5) * 70;
+			y += (Math.random() - 0.5) * 50;
+			// size: 8-28px half-length, small and mid-size leaves more common
+			var L = 8 + 20 * Math.pow(Math.random(), 1.4);
+			var vy = 55 + Math.random() * 25;               // fall speed (px/s)
+			var fallTime = Math.max(1.2, (h - 12 - y) / vy);
+			// burn quickly: fully consumed in ~60% of the fall (never more
+			// than 3.5s), so it flares out in the air or just as it lands
+			var burnTime = Math.min(3.5, fallTime * 0.6);
+			leaves.push({
+				x0: x, x: x, y: y, t: 0, vy: vy,
+				amp: 18 + Math.random() * 26,               // side-to-side sway
+				freq: 1.5 + Math.random() * 1.1,
+				phase: Math.random() * Math.PI * 2,
+				rot0: (Math.random() * 2 - 1) * Math.PI, rot: 0,   // any orientation
+				L: L, W: L * (0.4 + Math.random() * 0.3),          // slim to round
+				burn: 0, burnRate: 1.08 / Math.max(0.8, burnTime),
+				landed: false, emit: 0
+			});
+			if (leaves.length > MAX_LEAVES) { leaves.shift(); }
+		}
+
+		// a spot on the burning edge, in page coordinates
+		function edgePoint(lf, front) {
+			var yl = -lf.L + 2 * lf.L * Math.min(front, 1);
+			var k = 1 - (yl / lf.L) * (yl / lf.L);
+			var xl = (Math.random() * 2 - 1) * lf.W * Math.max(0.15, k);
+			var c = Math.cos(lf.rot), s = Math.sin(lf.rot);
+			return { x: lf.x + xl * c - yl * s, y: lf.y + xl * s + yl * c };
+		}
+
+		function emitEmber(lf, front) {
+			var pt = edgePoint(lf, front);
+			var a = -Math.PI / 2 + (Math.random() - 0.5) * 2.2;   // mostly upward
+			var sp = 15 + Math.random() * 55;
+			fx.push({
+				x: pt.x, y: pt.y,
+				vx: Math.cos(a) * sp, vy: Math.sin(a) * sp,
+				size: Math.random() < 0.3 ? 3 : 2,
+				color: SPARK_COLORS[Math.floor(Math.random() * SPARK_COLORS.length)],
+				life: 0, max: 0.5 + Math.random() * 0.9
+			});
+		}
+
+		function updateLeaves(dt) {
+			for (var i = leaves.length - 1; i >= 0; i--) {
+				var lf = leaves[i];
+				lf.t += dt;
+				if (!lf.landed) {
+					// flutter: speed wobbles, sways side to side, tilts with the swing
+					lf.y += lf.vy * dt * (0.8 + 0.35 * Math.sin(lf.t * lf.freq * 2 + lf.phase));
+					lf.x = lf.x0 + lf.amp * Math.sin(lf.t * lf.freq + lf.phase);
+					lf.rot = lf.rot0 + 0.65 * Math.sin(lf.t * lf.freq + lf.phase + 0.9);
+					if (lf.y >= h - 12) {
+						lf.y = h - 12;
+						lf.landed = true;
+						lf.burnRate = Math.max(lf.burnRate, (1.08 - lf.burn) / 0.35);
+					}
+				}
+				lf.burn += lf.burnRate * dt;
+
+				// embers from the burning edge (more once it lies on the ground)
+				lf.emit += dt * (lf.landed ? 50 : 26);
+				while (lf.emit >= 1) { lf.emit -= 1; emitEmber(lf, lf.burn * 1.08); }
+
+				if (lf.burn >= 1.08) {
+					for (var k = 0; k < 8; k++) { emitEmber(lf, 1); }   // last flare
+					leaves.splice(i, 1);
+				}
+			}
+		}
+
+		function drawLeaves() {
+			for (var i = 0; i < leaves.length; i++) {
+				var lf = leaves[i], L = lf.L, W = lf.W;
+				var f = lf.burn * 1.08;                     // burn front, 0 = tip, 1 = stem
+				var flick = 0.8 + 0.2 * Math.sin(lf.t * 23 + i);
+
+				ctx.save();
+				ctx.translate(lf.x, lf.y);
+				ctx.rotate(lf.rot);
+
+				// stem, until the fire reaches it
+				if (f < 0.97) {
+					ctx.strokeStyle = 'rgba(110, 62, 30, 0.9)';
+					ctx.lineWidth = 1.2;
+					ctx.beginPath();
+					ctx.moveTo(0, L);
+					ctx.lineTo(0, L * 1.35);
+					ctx.stroke();
+				}
+
+				// the leaf, filled tip-to-stem: gone | glowing edge | char | leaf
+				var g = ctx.createLinearGradient(0, -L, 0, L);
+				var clamp = function (v) { return Math.max(0, Math.min(1, v)); };
+				var band = 0.12;
+				g.addColorStop(0, 'rgba(0, 0, 0, 0)');
+				g.addColorStop(clamp(f - band), 'rgba(0, 0, 0, 0)');
+				g.addColorStop(clamp(f - band * 0.6), 'rgba(255, 200, 120, ' + (0.95 * flick).toFixed(3) + ')');
+				g.addColorStop(clamp(f), 'rgba(255, 110, 40, 0.95)');
+				g.addColorStop(clamp(f + 0.07), 'rgba(45, 22, 12, 1)');
+				g.addColorStop(clamp(f + 0.24), 'rgb(128, 66, 28)');
+				g.addColorStop(1, 'rgb(98, 52, 22)');
+
+				ctx.beginPath();
+				ctx.moveTo(0, -L);
+				ctx.bezierCurveTo(W, -L * 0.5, W, L * 0.5, 0, L);
+				ctx.bezierCurveTo(-W, L * 0.5, -W, -L * 0.5, 0, -L);
+				ctx.closePath();
+				ctx.fillStyle = g;
+				ctx.shadowColor = 'rgba(255, 120, 50, ' + (0.7 * flick).toFixed(3) + ')';
+				ctx.shadowBlur = 12;
+				ctx.fill();
+				ctx.shadowBlur = 0;
+
+				// midrib on the part that hasn't burned yet
+				var ribFrom = -L + 2 * L * clamp(f + 0.1);
+				if (ribFrom < L) {
+					ctx.strokeStyle = 'rgba(60, 30, 14, 0.7)';
+					ctx.lineWidth = 0.9;
+					ctx.beginPath();
+					ctx.moveTo(0, ribFrom);
+					ctx.lineTo(0, L);
+					ctx.stroke();
+				}
+				ctx.restore();
+			}
+		}
+
+		// click on the background: drop a burning leaf
+		window.addEventListener('pointerdown', function (e) {
+			if (e.target.closest && e.target.closest('a, iframe, .player')) { return; }
+			addLeaf(e.clientX, e.clientY);
+		});
+
+		document.addEventListener('pointerleave', function () { px = null; });
+
+		function drawFx(dt) {
+			updateLeaves(dt);
+			if (fx.length > MAX_FX) { fx.splice(0, fx.length - MAX_FX); }
+			ctx.shadowBlur = 0;
+			drawLeaves();
+
+			// move: drag slows them, heat makes them rise
+			for (var i = fx.length - 1; i >= 0; i--) {
+				var p = fx[i];
+				p.life += dt;
+				if (p.life >= p.max) { fx.splice(i, 1); continue; }
+				var drag = Math.pow(0.18, dt);
+				p.vx *= drag; p.vy *= drag;
+				p.vy -= 60 * dt;
+				p.x += p.vx * dt;
+				p.y += p.vy * dt;
+			}
+
+			// draw like the background embers: a small round core with a soft
+			// blurred glow; additive blending makes overlapping embers brighter
+			ctx.globalCompositeOperation = 'lighter';
+			ctx.shadowColor = 'rgba(255, 120, 60, 0.8)';
+			ctx.shadowBlur = 6;
+			for (var j = 0; j < fx.length; j++) {
+				var q = fx[j];
+				var tt = q.life / q.max;
+				var aa = (1 - tt) * (0.7 + 0.3 * Math.sin(q.life * 40 + j));
+				ctx.beginPath();
+				ctx.fillStyle = 'rgba(' + q.color + ',' + Math.max(0, aa).toFixed(3) + ')';
+				ctx.arc(q.x, q.y, q.size * 0.6, 0, Math.PI * 2);
+				ctx.fill();
+			}
+			ctx.globalCompositeOperation = 'source-over';
+		}
+
+		var last = performance.now();
+		function draw(now) {
+			var dt = Math.max(0, Math.min((now - last) / 1000, 0.05));
+			last = now;
+			ctx.clearRect(0, 0, w, h);
+			drawFx(dt);
+			for (var i = 0; i < sparks.length; i++) {
+				var s = sparks[i];
+				s.life += dt;
+				s.y -= s.vy * dt;
+				var x = s.x + Math.sin(s.phase + s.life * 0.8) * s.sway;
+				var t = s.life / s.max;
+				// fade in, flicker, fade out
+				var a = Math.sin(Math.PI * Math.min(t, 1)) * (0.45 + 0.25 * Math.sin(s.life * 7 + s.phase));
+				if (t >= 1 || s.y < -10) { spawn(s, false); continue; }
+				ctx.beginPath();
+				ctx.fillStyle = 'rgba(255, 154, 90,' + Math.max(0, a).toFixed(3) + ')';
+				ctx.shadowColor = 'rgba(255, 120, 60, 0.8)';
+				ctx.shadowBlur = 6;
+				ctx.arc(x, s.y, s.r, 0, Math.PI * 2);
+				ctx.fill();
+			}
+			requestAnimationFrame(draw);
+		}
+		requestAnimationFrame(draw);
+	})();
+	</script>
+</body>
+</html>

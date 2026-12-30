@@ -29,6 +29,7 @@
 				'<li><a href="memories.html"' + active('memories') + '>Memories</a></li>',
 				'<li><a href="art.html"' + active('art') + '>Art that shaped me</a></li>',
 				'<li><a href="music.html"' + active('music') + '>Music</a></li>',
+				'<li><a href="emberlyf.html">Emberlyf</a></li>',
 			'</ul>',
 		'</nav>',
 		'<footer>',
