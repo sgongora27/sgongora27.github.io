@@ -65,10 +65,12 @@
 			to   { transform: translate3d(4%, -3%, 0) scale(1.12); }
 		}
 
-		/* a faint light that follows the pointer, like a lantern in the dark */
+		/* a faint light that follows the pointer, like a lantern in the dark.
+		   When the pointer rests, the script slowly widens and warms it
+		   (--lr radius factor, --la strength), like eyes adjusting to the dark */
 		.lantern {
-			background: radial-gradient(circle 32vmax at var(--mx) var(--my),
-				rgba(255, 236, 220, 0.035), transparent 70%);
+			background: radial-gradient(circle calc(32vmax * var(--lr, 1)) at var(--mx) var(--my),
+				rgba(255, 226, 200, var(--la, 0.035)), transparent 70%);
 		}
 
 		/* embers drifting up (canvas, drawn by the script below) */
@@ -194,6 +196,33 @@
 			to { opacity: 1; }
 		}
 
+		/* hovering the logo: the echoes stop fading politely and
+		   pile up into a long reverb trail drifting upward */
+		.logo.is-reverb .echo {
+			animation: echo-trail 5.5s ease-out infinite;
+		}
+
+		@keyframes echo-trail {
+			0%   { opacity: 0;    transform: scale(1);                     filter: grayscale(1) invert(1) blur(0); }
+			6%   { opacity: 0.3; }
+			100% { opacity: 0;    transform: translateY(-14%) scale(1.45); filter: grayscale(1) invert(1) blur(8px); }
+		}
+
+		/* listening: while the player is in use the page breathes faster */
+		@keyframes echo-strong {
+			0%   { opacity: 0;    transform: scale(1);    filter: grayscale(1) invert(1) blur(0); }
+			8%   { opacity: 0.34; }
+			100% { opacity: 0;    transform: scale(1.34); filter: grayscale(1) invert(1) blur(7px); }
+		}
+
+		body.is-listening .logo:not(.is-reverb) .echo {
+			animation-name: echo-strong;
+			animation-duration: 4.2s;
+		}
+
+		body.is-listening .slot-ember { animation-duration: 1.4s; }
+		body.is-listening .slot-ember-btn::before { animation-duration: 2.4s; }
+
 		/* ---------- the EP: Bandcamp player ---------- */
 
 		.release {
@@ -213,7 +242,8 @@
 
 		.release .intro {
 			max-width: 34em;
-			margin: 0 0 0.6rem;
+			/* breathing room between the welcome text and the albums */
+			margin: 0 0 clamp(1rem, 4vh, 2.4rem);
 			font-size: 0.88rem;
 			line-height: 1.75;
 			letter-spacing: 0.02em;
@@ -221,7 +251,7 @@
 			color: rgba(233, 228, 223, 0.66);
 		}
 
-		/* "I" leads back to the main site; it reads like the rest of the
+		/* "personal" leads back to the main site; it reads like the rest of the
 		   text, just underlined */
 		.release .intro a {
 			color: inherit;
@@ -229,25 +259,63 @@
 			text-underline-offset: 0.2em;
 		}
 
+		/* the released EP and the upcoming album, side by side */
+		.records {
+			--s: 1;
+			display: flex;
+			gap: calc(3rem * var(--s));
+			align-items: flex-start;
+		}
+
+		.record {
+			margin: 0;
+			width: calc(350px * var(--s));
+			display: flex;
+			flex-direction: column;
+			align-items: center;
+			gap: 1rem;
+		}
+
 		.release .kind {
 			margin: 0;
-			font-size: 0.68rem;
-			letter-spacing: 0.4em;
+			font-size: 0.66rem;
+			line-height: 1.6;
+			letter-spacing: 0.28em;
 			text-transform: uppercase;
+			text-align: center;
 			color: var(--muted);
 		}
 
-		/* the player is a fixed 350x470 embed; the script scales it down
-		   (via --s) when the screen is too short or narrow to show it whole */
-		.player {
-			--s: 1;
+		/* always two lines, title then year, so both labels are the same
+		   height and the boxes below them line up */
+		.release .kind span {
+			display: block;
+		}
+
+		.release .kind-title {
+			white-space: nowrap;
+		}
+
+		.release .kind-year {
+			margin-top: 0.15rem;
+			font-size: 0.92em;
+			letter-spacing: 0.4em;
+			text-indent: 0.4em;   /* balance the trailing letter-spacing */
+			color: rgba(233, 228, 223, 0.3);
+		}
+
+		/* both are a fixed 350x470 box (the size of the Bandcamp embed); the
+		   script scales them down (via --s) when the screen is too small */
+		.player,
+		.slot {
 			width: calc(350px * var(--s));
 			height: calc(470px * var(--s));
 			box-shadow: 0 0 0 1px rgba(233, 228, 223, 0.08), 0 30px 80px rgba(0, 0, 0, 0.8),
 				0 0 60px rgba(255, 154, 90, 0.05);
 		}
 
-		.player iframe {
+		.player iframe,
+		.slot-inner {
 			display: block;
 			border: 0;
 			width: 350px;
@@ -256,7 +324,174 @@
 			transform-origin: top left;
 		}
 
+		/* ---------- the upcoming album: an empty sleeve, smouldering ---------- */
+
+		.slot-inner {
+			position: relative;
+			display: grid;
+			grid-template-rows: 350px 1fr;
+			background: rgba(255, 255, 255, 0.012);
+		}
+
+		/* where the artwork will go: dark, with two embers smouldering */
+		.slot-art {
+			position: relative;
+			overflow: hidden;
+			border-bottom: 1px solid rgba(233, 228, 223, 0.06);
+		}
+
+		/* each ember is a (secret) button: a comfortable hit area around a
+		   small dot, placed by --x / --y, with its own rhythm (--d delay) */
+		.slot-ember-btn {
+			position: absolute;
+			left: var(--x);
+			top: var(--y);
+			display: grid;
+			place-items: center;
+			width: 44px;
+			height: 44px;
+			margin: -22px 0 0 -22px;
+			padding: 0;
+			border: 0;
+			border-radius: 50%;
+			background: none;
+			cursor: pointer;
+			-webkit-tap-highlight-color: transparent;
+		}
+
+		/* the warm glow around each ember */
+		.slot-ember-btn::before {
+			content: "";
+			position: absolute;
+			left: 50%;
+			top: 50%;
+			width: 150px;
+			height: 150px;
+			margin: -75px 0 0 -75px;
+			border-radius: 50%;
+			background: radial-gradient(circle, rgba(255, 120, 50, 0.12), transparent 65%);
+			pointer-events: none;
+			animation: smoulder 5s ease-in-out infinite;
+			animation-delay: var(--d, 0s);
+		}
+
+		.slot-ember-btn:focus-visible {
+			outline: 1px solid rgba(255, 154, 90, 0.35);
+			outline-offset: 2px;
+		}
+
+		.slot-ember {
+			position: relative;
+			width: 6px;
+			height: 6px;
+			border-radius: 50%;
+			background: #ffb070;
+			box-shadow: 0 0 8px 2px rgba(255, 140, 70, 0.8), 0 0 30px 8px rgba(255, 110, 40, 0.25);
+			animation: ember-pulse 3.2s ease-in-out infinite;
+			animation-delay: var(--d, 0s);
+			transition: filter 0.6s ease;
+		}
+
+		.slot-ember-btn:hover .slot-ember {
+			filter: brightness(1.3);
+		}
+
+		/* touched: that ember flares and whispers something about the album */
+		.slot-ember-btn.is-flare .slot-ember {
+			animation: ember-flare 1.8s ease-out;
+		}
+
+		.slot-ember-btn.is-flare::before {
+			animation: flare-glow 4s ease-out;
+		}
+
+		/* one shared whisper line near the bottom of the square */
+		.slot-whisper {
+			position: absolute;
+			left: 0;
+			right: 0;
+			bottom: 1.6rem;
+			margin: 0;
+			padding: 0 1.5rem;
+			text-align: center;
+			font-size: 0.95rem;
+			font-style: italic;
+			letter-spacing: 0.06em;
+			color: rgba(255, 214, 170, 0.85);
+			text-shadow: 0 0 12px rgba(255, 120, 50, 0.45);
+			opacity: 0;
+			filter: blur(5px);
+			transform: translateY(6px);
+			transition: opacity 1.4s ease, filter 1.4s ease, transform 1.4s ease;
+			pointer-events: none;
+		}
+
+		.slot.is-whisper .slot-whisper {
+			opacity: 1;
+			filter: none;
+			transform: none;
+		}
+
+		@keyframes ember-flare {
+			0%   { transform: scale(1);   filter: brightness(1); }
+			15%  { transform: scale(3.4); filter: brightness(1.8); }
+			100% { transform: scale(1);   filter: brightness(1); }
+		}
+
+		@keyframes flare-glow {
+			0%   { opacity: 0.6; transform: scale(0.95); }
+			15%  { opacity: 1;   transform: scale(2); }
+			100% { opacity: 0.6; transform: scale(0.95); }
+		}
+
+		.sr-only {
+			position: absolute;
+			width: 1px;
+			height: 1px;
+			margin: -1px;
+			overflow: hidden;
+			clip: rect(0 0 0 0);
+			white-space: nowrap;
+		}
+
+		.slot-caption {
+			display: flex;
+			flex-direction: column;
+			align-items: center;
+			justify-content: center;
+			gap: 0.45rem;
+			text-align: center;
+		}
+
+		/* a slow, steady gear: something is being worked on */
+		.slot-caption .gear {
+			width: 38px;
+			height: 38px;
+			color: rgba(233, 228, 223, 0.38);
+			animation: gear-turn 9s linear infinite;
+		}
+
+		@keyframes gear-turn {
+			to { transform: rotate(360deg); }
+		}
+
+		@keyframes smoulder {
+			0%, 100% { opacity: 0.55; transform: scale(0.95); }
+			50%      { opacity: 1;    transform: scale(1.08); }
+		}
+
+		@keyframes ember-pulse {
+			0%, 100% { opacity: 0.65; transform: scale(0.85); }
+			45%      { opacity: 1;    transform: scale(1.15); }
+			60%      { opacity: 0.85; transform: scale(1); }
+		}
+
 		/* ---------- small screens ---------- */
+
+		/* not enough width for two: stack them (the page scrolls to the next) */
+		@media (max-width: 820px) {
+			.records { flex-direction: column; align-items: center; gap: 3rem; }
+		}
 
 		@media (max-width: 640px) {
 			.back { top: 1rem; left: 1rem; }
@@ -268,6 +503,9 @@
 			.fog, .grain, .logo .echo { animation: none; }
 			.logo .echo { display: none; }
 			.logo .main, .release { animation: none; opacity: 1; }
+			.slot-ember-btn::before, .slot-ember, .slot-caption .gear,
+			.slot-ember-btn.is-flare .slot-ember, .slot-ember-btn.is-flare::before { animation: none; }
+			.slot-whisper { filter: none; transform: none; }
 			#embers { display: none; }
 		}
 	</style>
@@ -289,38 +527,73 @@
 			<img class="echo" src="images/music/Emberlyf-Logo-1.png" alt="" aria-hidden="true" />
 		</h1>
 
-		<section class="release" aria-label="Ever-reverberating Landscapes">
-			<p class="intro">Emberlyf is the solo project where <a href="./">I</a> try to turn images into sound. It's a personal quest to let my empirical experiences nourish the music.</p>
-			<p class="kind">Ever-reverberating Landscapes (2025)</p>
-			<div class="player">
-				<iframe src="https://bandcamp.com/EmbeddedPlayer/album=3193085126/size=large/bgcol=333333/linkcol=ff9a5a/tracklist=false/transparent=true/"
-					title="Ever-reverberating Landscapes by Emberlyf (Bandcamp player)" seamless><a href="https://emberlyf.bandcamp.com/album/ever-reverberating-landscapes">Ever-reverberating Landscapes by Emberlyf</a></iframe>
+		<section class="release" aria-label="Releases">
+			<p class="intro">Emberlyf is the solo project where I try to turn images into sound. It's a <a href="./">personal</a> quest to let my empirical experiences nourish the music.</p>
+
+			<div class="records">
+				<figure class="record">
+					<p class="kind"><span class="kind-title">Ever-reverberating Landscapes</span><span class="kind-year">2025</span></p>
+					<div class="player">
+						<iframe src="https://bandcamp.com/EmbeddedPlayer/album=3193085126/size=large/bgcol=333333/linkcol=ff9a5a/tracklist=false/transparent=true/"
+							title="Ever-reverberating Landscapes by Emberlyf (Bandcamp player)" seamless><a href="https://emberlyf.bandcamp.com/album/ever-reverberating-landscapes">Ever-reverberating Landscapes by Emberlyf</a></iframe>
+					</div>
+				</figure>
+
+				<figure class="record">
+					<p class="kind"><span class="kind-title">Next album</span><span class="kind-year">2027</span></p>
+					<div class="slot">
+						<span class="sr-only">Next album, 2027, work in progress.</span>
+						<div class="slot-inner">
+							<div class="slot-art">
+								<button class="slot-ember-btn" type="button" style="--x: 34%; --y: 36%; --d: 0s;"
+									aria-label="Touch an ember" data-msg="a concept album about a rite of passage"><span class="slot-ember"></span></button>
+								<button class="slot-ember-btn" type="button" style="--x: 64%; --y: 58%; --d: -1.9s;"
+									aria-label="Touch the other ember" data-msg="8 tracks"><span class="slot-ember"></span></button>
+								<p class="slot-whisper" aria-live="polite"></p>
+							</div>
+							<div class="slot-caption" aria-hidden="true">
+								<!-- a gear quietly turning: work in progress -->
+								<svg class="gear" viewBox="-24 -24 48 48" aria-hidden="true">
+									<!-- teeth: a thick dashed ring (12 teeth) -->
+									<circle r="16.5" fill="none" stroke="currentColor" stroke-width="5" stroke-dasharray="4.32 4.32" />
+									<circle r="13" fill="none" stroke="currentColor" stroke-width="3" />
+									<circle r="4.2" fill="none" stroke="currentColor" stroke-width="2.2" />
+								</svg>
+							</div>
+						</div>
+					</div>
+				</figure>
 			</div>
 		</section>
 	</main>
 
 	<script>
 	(function () {
-		/* fit the 350x470 player into whatever room is left on screen, so the
-		   logo and the player always share one view without scrolling */
+		/* fit the 350x470 boxes (player + upcoming album) into the room left
+		   on screen, so the logo and the player share one view without
+		   scrolling. Side by side on wide screens; stacked on narrow ones,
+		   where only the first one has to fit and the second scrolls in. */
 		var main = document.querySelector('main');
 		var logo = document.querySelector('.logo');
 		var release = document.querySelector('.release');
+		var records = document.querySelector('.records');
 		var player = document.querySelector('.player');
 
 		function fit() {
 			var ms = getComputedStyle(main);
 			var gapMain = parseFloat(ms.rowGap) || 0;
-			// everything in the release block except the player itself
-			// (intro text, title, gaps)
-			var extras = release.offsetHeight - player.offsetHeight;
+			// everything in the release block above the player (intro, title, gaps)
+			var above = player.getBoundingClientRect().top - release.getBoundingClientRect().top;
 			var roomH = window.innerHeight
 				- parseFloat(ms.paddingTop) - parseFloat(ms.paddingBottom)
-				- logo.offsetHeight - gapMain - extras;
+				- logo.offsetHeight - gapMain - above;
 			var roomW = main.clientWidth - parseFloat(ms.paddingLeft) - parseFloat(ms.paddingRight);
+			var sideBySide = getComputedStyle(records).flexDirection === 'row';
+			// two boxes plus the 3rem gap (which scales too) when side by side
+			var needW = sideBySide ? 700 + 48 : 350;
 			// below ~55% the player gets hard to use: let the page scroll instead
-			var s = Math.max(0.55, Math.min(1, roomH / 470, roomW / 350));
-			player.style.setProperty('--s', s.toFixed(3));
+			var s = Math.max(0.55, Math.min(1, roomH / 470, roomW / needW));
+			records.style.setProperty('--s', s.toFixed(3));
 		}
 
 		fit();
@@ -334,17 +607,129 @@
 
 	(function () {
 		var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+		// hooks into the canvas (sparks, tempo); absent with reduced motion
+		function fx() { return window.Emberlyf || null; }
+
+		/* ---- easter egg: touch the embers in the empty sleeve ----
+		   Each one flares and whispers its own line about the album. */
+		var slot = document.querySelector('.slot');
+		var whisper = slot.querySelector('.slot-whisper');
+		var hideTimer = 0, clearTimer = 0;
+
+		Array.prototype.forEach.call(slot.querySelectorAll('.slot-ember-btn'), function (btn) {
+			btn.addEventListener('click', function () {
+				if (btn.classList.contains('is-flare')) { return; }
+				btn.classList.add('is-flare');
+				setTimeout(function () { btn.classList.remove('is-flare'); }, 4000);
+
+				// show this ember's line (replacing any other one)
+				clearTimeout(hideTimer);
+				clearTimeout(clearTimer);
+				whisper.textContent = btn.getAttribute('data-msg');
+				slot.classList.add('is-whisper');
+				hideTimer = setTimeout(function () {
+					slot.classList.remove('is-whisper');            // fades out
+					clearTimer = setTimeout(function () { whisper.textContent = ''; }, 1500);
+				}, 4200);
+
+				var r = btn.getBoundingClientRect();
+				if (fx()) { fx().burst(r.left + r.width / 2, r.top + r.height / 2, 26); }
+			});
+		});
+
+		/* ---- hover the logo and it reverberates ---- */
+		var logo = document.querySelector('.logo');
+		var echoSrc = logo.querySelector('.main').getAttribute('src');
+		var extras = [];
+
+		function startReverb() {
+			logo.classList.add('is-reverb');
+			// more ghosts, staggered, so the trail is continuous
+			for (var i = 0; i < 6; i++) {
+				var e = document.createElement('img');
+				e.className = 'echo';
+				e.src = echoSrc;
+				e.alt = '';
+				e.setAttribute('aria-hidden', 'true');
+				e.style.animationDelay = (i * 0.8) + 's';
+				logo.appendChild(e);
+				extras.push(e);
+			}
+		}
+
+		function stopReverb() {
+			logo.classList.remove('is-reverb');
+			// let the extra ghosts finish their current pass, then remove them
+			var gone = extras;
+			extras = [];
+			gone.forEach(function (e) {
+				e.style.animation = 'echo-trail 5.5s ease-out 1 both';
+				e.style.animationDelay = '0s';
+			});
+			setTimeout(function () {
+				gone.forEach(function (e) { if (e.parentNode) { e.parentNode.removeChild(e); } });
+			}, 5700);
+		}
+
+		if (!reduce) {
+			logo.addEventListener('pointerenter', function () {
+				if (!logo.classList.contains('is-reverb')) { startReverb(); }
+			});
+			logo.addEventListener('pointerleave', function () {
+				if (logo.classList.contains('is-reverb')) { stopReverb(); }
+			});
+		}
+
+		/* ---- listening: the page breathes faster while the player is in use ----
+		   The Bandcamp player can't tell this page whether it's playing, so
+		   clicks into it are used instead: the first one (usually "play") turns
+		   listening on, the next one (usually "pause") turns it off. */
+		var iframe = document.querySelector('.player iframe');
+		var overPlayer = false, listening = false;
+
+		iframe.addEventListener('mouseenter', function () { overPlayer = true; });
+		iframe.addEventListener('mouseleave', function () { overPlayer = false; });
+
+		window.addEventListener('blur', function () {
+			setTimeout(function () {
+				if (document.activeElement !== iframe || !overPlayer) { return; }
+				listening = !listening;
+				document.body.classList.toggle('is-listening', listening);
+				if (fx()) { fx().setTempo(listening ? 1.7 : 1); }
+				// hand focus back to the page so the next click is noticed too
+				setTimeout(function () {
+					if (document.activeElement === iframe) { iframe.blur(); window.focus(); }
+				}, 700);
+			}, 0);
+		});
+	})();
+
+	(function () {
+		var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 		var root = document.documentElement;
 
-		/* lantern: eases toward the pointer */
+		/* lantern: eases toward the pointer. When the pointer rests for a
+		   moment the light slowly widens and warms (eyes adjusting to the
+		   dark); moving again shrinks it back, a little faster. */
 		var tx = innerWidth / 2, ty = innerHeight * 0.45, lx = tx, ly = ty;
-		window.addEventListener('pointermove', function (e) { tx = e.clientX; ty = e.clientY; });
+		var lastMove = performance.now();
+		var lr = 1, la = 0.035;                         // radius factor, strength
+		window.addEventListener('pointermove', function (e) {
+			tx = e.clientX; ty = e.clientY;
+			lastMove = performance.now();
+		});
 
-		function follow() {
+		function follow(now) {
 			lx += (tx - lx) * 0.06;
 			ly += (ty - ly) * 0.06;
+			var resting = now - lastMove > 1500;
+			var k = resting ? 0.008 : 0.06;             // open slowly, close quicker
+			lr += ((resting ? 1.7 : 1) - lr) * k;
+			la += ((resting ? 0.075 : 0.035) - la) * k;
 			root.style.setProperty('--mx', lx + 'px');
 			root.style.setProperty('--my', ly + 'px');
+			root.style.setProperty('--lr', lr.toFixed(3));
+			root.style.setProperty('--la', la.toFixed(4));
 			requestAnimationFrame(follow);
 		}
 		if (!reduce) { requestAnimationFrame(follow); }
@@ -512,14 +897,20 @@
 
 				if (lf.burn >= 1.08) {
 					for (var k = 0; k < 8; k++) { emitEmber(lf, 1); }   // last flare
+					addAsh(lf);
 					leaves.splice(i, 1);
 				}
 			}
 		}
 
 		function drawLeaves() {
-			for (var i = 0; i < leaves.length; i++) {
-				var lf = leaves[i], L = lf.L, W = lf.W;
+			for (var i = 0; i < leaves.length; i++) { drawLeaf(leaves[i], i); }
+			for (var j = 0; j < flyers.length; j++) { drawLeaf(flyers[j], j + 7); }
+		}
+
+		function drawLeaf(lf, i) {
+			{
+				var L = lf.L, W = lf.W;
 				var f = lf.burn * 1.08;                     // burn front, 0 = tip, 1 = stem
 				var flick = 0.8 + 0.2 * Math.sin(lf.t * 23 + i);
 
@@ -574,9 +965,194 @@
 			}
 		}
 
+		/* ---- ash: what's left of a leaf drifts down, settles at the bottom of
+		   the page as a faint grey smudge, and slowly fades away ---- */
+		var ash = [];
+		var MAX_ASH = 400;
+
+		function addAsh(lf) {
+			var n = Math.round(8 + lf.L * 0.6);
+			for (var k = 0; k < n; k++) {
+				ash.push({
+					x: lf.x + (Math.random() - 0.5) * lf.W * 1.6,
+					y: lf.y + (Math.random() - 0.5) * lf.L,
+					vy: 22 + Math.random() * 30,
+					sway: 4 + Math.random() * 10,
+					phase: Math.random() * Math.PI * 2,
+					r: 0.6 + Math.random() * 1.1,
+					shade: 120 + Math.floor(Math.random() * 50),
+					floor: h - 4 - Math.random() * 9,      // where it comes to rest
+					t: 0, settled: false,
+					fade: 5 + Math.random() * 4            // seconds on the ground
+				});
+			}
+			if (ash.length > MAX_ASH) { ash.splice(0, ash.length - MAX_ASH); }
+		}
+
+		function drawAsh(dt) {
+			for (var i = ash.length - 1; i >= 0; i--) {
+				var a = ash[i];
+				a.t += dt;
+				var alpha;
+				if (!a.settled) {
+					a.y += a.vy * dt;
+					a.x += Math.sin(a.t * 2 + a.phase) * a.sway * dt;
+					if (a.y >= a.floor) { a.y = a.floor; a.settled = true; a.t = 0; }
+					alpha = 0.5;
+				} else {
+					alpha = 0.5 * (1 - a.t / a.fade);
+					if (alpha <= 0) { ash.splice(i, 1); continue; }
+				}
+				ctx.beginPath();
+				ctx.fillStyle = 'rgba(' + a.shade + ',' + (a.shade - 6) + ',' + (a.shade - 12) + ',' + alpha.toFixed(3) + ')';
+				ctx.arc(a.x, a.y, a.r, 0, Math.PI * 2);
+				ctx.fill();
+			}
+		}
+
+		/* ---- a drifting leaf: every 10 s, a leaf with a smouldering tip
+		   is carried across the dark by the wind, tumbling and shedding the
+		   odd ember, and leaves on the other side. Click it to catch it. ---- */
+		var flyers = [];
+		// a new one every 10 s, on a steady clock (catching one doesn't change it)
+		function flyerGap() { return 10000; }
+		var nextFlyer = performance.now() + flyerGap();
+
+		function launchFlyer() {
+			var ltr = Math.random() < 0.5;
+			var L = 10 + Math.random() * 10;
+			flyers.push({
+				dir: ltr ? 1 : -1,
+				x: ltr ? -40 : w + 40,
+				y0: h * (0.2 + Math.random() * 0.5), y: 0,
+				vx: (ltr ? 1 : -1) * (110 + Math.random() * 90),   // wind speed
+				t: 0, phase: Math.random() * Math.PI * 2,
+				spin: 1.2 + Math.random() * 1.4,
+				rot0: Math.random() * Math.PI * 2, rot: 0,
+				L: L, W: L * (0.4 + Math.random() * 0.3),
+				burn: 0.04, emit: 0
+			});
+		}
+
+		function updateFlyers(dt, now) {
+			if (now > nextFlyer) {
+				launchFlyer();
+				nextFlyer = now + flyerGap();
+			}
+			for (var i = flyers.length - 1; i >= 0; i--) {
+				var f = flyers[i];
+				f.t += dt;
+				// gusty: speed breathes, the path rolls up and down, slowly sinking
+				f.x += f.vx * dt * (0.8 + 0.35 * Math.sin(f.t * 1.3 + f.phase));
+				f.y = f.y0 + 45 * Math.sin(f.t * 0.9 + f.phase) + 14 * Math.sin(f.t * 2.6) + f.t * 6;
+				// tumbles in the wind direction, with a wobble
+				f.rot = f.rot0 + f.dir * f.t * f.spin + 0.5 * Math.sin(f.t * 2.2 + f.phase);
+				// the tip smoulders slowly; it never burns up on the way
+				f.burn = Math.min(0.32, f.burn + dt * 0.02);
+				f.emit += dt * 5;
+				while (f.emit >= 1) { f.emit -= 1; emitEmber(f, f.burn * 1.08); }
+				if ((f.dir > 0 && f.x > w + 60) || (f.dir < 0 && f.x < -60)) { flyers.splice(i, 1); }
+			}
+		}
+
+		// is a click on one of the drifting leaves? (generous: they move)
+		function hitFlyer(x, y) {
+			for (var i = 0; i < flyers.length; i++) {
+				var f = flyers[i];
+				var dx = x - f.x, dy = y - f.y, r = f.L * 1.3 + 18;
+				if (dx * dx + dy * dy < r * r) { return i; }
+			}
+			return -1;
+		}
+
+		/* ---- smoke: catching a drifting leaf releases a wide layer of smoke
+		   that billows UP the screen (the opposite of the falling leaves) ---- */
+		var smoke = [], smokeSources = [];
+		var MAX_SMOKE = 260;
+
+		// one soft puff, pre-rendered once and stamped at any size
+		var puff = document.createElement('canvas');
+		puff.width = puff.height = 128;
+		(function () {
+			var p = puff.getContext('2d');
+			var g = p.createRadialGradient(64, 64, 0, 64, 64, 64);
+			g.addColorStop(0, 'rgba(190, 180, 172, 1)');
+			g.addColorStop(0.45, 'rgba(170, 160, 152, 0.45)');
+			g.addColorStop(1, 'rgba(150, 140, 132, 0)');
+			p.fillStyle = g;
+			p.fillRect(0, 0, 128, 128);
+		})();
+
+		function releaseSmoke(x, y) {
+			smokeSources.push({ x: x, y: y, t: 0, dur: 1.2, acc: 0 });
+			explode(x, y, 0, -80, 0.8);                 // and a flash of embers
+		}
+
+		function drawSmoke(dt) {
+			// sources pour out puffs for a moment, spreading into a wide band
+			for (var s = smokeSources.length - 1; s >= 0; s--) {
+				var src = smokeSources[s];
+				src.t += dt;
+				src.acc += dt * 75;
+				var spread = 80 + Math.min(1, src.t / src.dur) * Math.min(700, w * 0.6);
+				while (src.acc >= 1) {
+					src.acc -= 1;
+					smoke.push({
+						x: src.x + (Math.random() - 0.5) * spread,
+						y: src.y + (Math.random() - 0.3) * 40,
+						vx: (Math.random() - 0.5) * 30,
+						vy: -(70 + Math.random() * 100),
+						r: 18 + Math.random() * 26,
+						grow: 22 + Math.random() * 30,
+						swirl: Math.random() * Math.PI * 2,
+						life: 0, max: 4.5 + Math.random() * 2.5,
+						peak: 0.12 + Math.random() * 0.08
+					});
+				}
+				if (src.t >= src.dur) { smokeSources.splice(s, 1); }
+			}
+			if (smoke.length > MAX_SMOKE) { smoke.splice(0, smoke.length - MAX_SMOKE); }
+
+			for (var i = smoke.length - 1; i >= 0; i--) {
+				var p = smoke[i];
+				p.life += dt;
+				var t = p.life / p.max;
+				if (t >= 1) { smoke.splice(i, 1); continue; }
+				p.vy -= 12 * dt;                           // hot smoke keeps rising
+				p.x += (p.vx + Math.sin(p.life * 1.4 + p.swirl) * 14) * dt;
+				p.y += p.vy * dt;
+				p.r += p.grow * dt;
+				// thickens fast, then thins out as it climbs
+				var a = p.peak * Math.min(1, t * 6) * (1 - t);
+				ctx.globalAlpha = a;
+				ctx.drawImage(puff, p.x - p.r, p.y - p.r, p.r * 2, p.r * 2);
+			}
+			ctx.globalAlpha = 1;
+		}
+
+		/* ---- listening tempo: the ambient embers rise faster and brighter
+		   while the player is in use (set from the listening script) ---- */
+		var tempo = 1, tempoTarget = 1;
+
+		// hooks for the page's other scripts
+		window.Emberlyf = {
+			burst: function (x, y, n) {
+				for (var k = 0; k < n; k++) { addSpark(x, y, 0, -60, false); }
+			},
+			setTempo: function (t) { tempoTarget = t; }
+		};
+
 		// click on the background: drop a burning leaf
 		window.addEventListener('pointerdown', function (e) {
-			if (e.target.closest && e.target.closest('a, iframe, .player')) { return; }
+			if (e.target.closest && e.target.closest('a, button, iframe, .player')) { return; }
+			// caught a drifting leaf? it goes up in smoke instead
+			var hit = hitFlyer(e.clientX, e.clientY);
+			if (hit >= 0) {
+				var f = flyers[hit];
+				flyers.splice(hit, 1);
+				releaseSmoke(f.x, f.y);
+				return;
+			}
 			addLeaf(e.clientX, e.clientY);
 		});
 
@@ -622,15 +1198,22 @@
 			var dt = Math.max(0, Math.min((now - last) / 1000, 0.05));
 			last = now;
 			ctx.clearRect(0, 0, w, h);
+			tempo += (tempoTarget - tempo) * Math.min(1, dt * 1.5);
+			ctx.shadowBlur = 0;
+			drawAsh(dt);
+			drawSmoke(dt);
+			updateFlyers(dt, now);
 			drawFx(dt);
+			var tdt = dt * tempo;                           // ambient embers' own clock
 			for (var i = 0; i < sparks.length; i++) {
 				var s = sparks[i];
-				s.life += dt;
-				s.y -= s.vy * dt;
+				s.life += tdt;
+				s.y -= s.vy * tdt;
 				var x = s.x + Math.sin(s.phase + s.life * 0.8) * s.sway;
 				var t = s.life / s.max;
-				// fade in, flicker, fade out
-				var a = Math.sin(Math.PI * Math.min(t, 1)) * (0.45 + 0.25 * Math.sin(s.life * 7 + s.phase));
+				// fade in, flicker, fade out (a touch brighter while listening)
+				var a = Math.sin(Math.PI * Math.min(t, 1)) * (0.45 + 0.25 * Math.sin(s.life * 7 + s.phase))
+					* (1 + (tempo - 1) * 0.5);
 				if (t >= 1 || s.y < -10) { spawn(s, false); continue; }
 				ctx.beginPath();
 				ctx.fillStyle = 'rgba(255, 154, 90,' + Math.max(0, a).toFixed(3) + ')';
