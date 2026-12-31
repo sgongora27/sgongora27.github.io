@@ -314,18 +314,44 @@ button.tl-card:focus-visible {
 }
 
 /* ============================================================= */
-/*  Feed variant (memories.html): full photos, minimal captions,  */
-/*  timeline spine kept.                                          */
+/*  Feed variant (memories.html): one section per year (newest    */
+/*  first), each holding a photo grid of that year's memories.    */
 /* ============================================================= */
 
-.tl-feed .tl-entry {
-	padding-left: 52px;
-	margin-bottom: 3.5rem;
+.tl-year-block {
+	margin: 0 0 3.25rem;
 	scroll-margin-top: 4.5rem;
 }
 
-.tl-feed .tl-entry:last-child {
-	margin-bottom: 0;
+.tl-year-block:last-child {
+	margin-bottom: 1rem;
+}
+
+/* big year label followed by a hairline that runs to the edge */
+.tl-year-heading {
+	display: flex;
+	align-items: center;
+	gap: 1rem;
+	color: var(--tl-heading);
+	font-family: "Lato", sans-serif;
+	font-weight: 700;
+	font-size: 1.6em;
+	letter-spacing: 0.06em;
+	margin: 0 0 1.2rem;
+}
+
+.tl-year-heading::after {
+	content: "";
+	flex: 1;
+	height: 1px;
+	background: linear-gradient(to right, var(--tl-accent-line), transparent);
+}
+
+.memory-grid {
+	display: grid;
+	grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+	gap: 1.6rem;
+	align-items: start;
 }
 
 /* --- Horizontal year index (sticky) --- */
@@ -354,7 +380,7 @@ button.tl-card:focus-visible {
 		top: 44px;
 	}
 
-	.tl-feed .tl-entry {
+	.tl-year-block {
 		scroll-margin-top: 6rem;
 	}
 }
@@ -391,12 +417,6 @@ button.tl-card:focus-visible {
 	color: var(--tl-tag-text);
 }
 
-/* one year marker per year; that year's memories stack beneath it */
-.tl-feed .tl-year {
-	font-size: 1.15em;
-	margin-bottom: 1.1rem;
-}
-
 /* wraps one year's entries (memories stack; art usually has one) */
 .tl-group {
 	display: flex;
@@ -405,12 +425,33 @@ button.tl-card:focus-visible {
 }
 
 .memory {
-	/* box grows by 30px; padding absorbs it so the photo keeps its size */
-	max-width: 430px;
 	background: var(--tl-card-bg);
 	border: 1px solid var(--tl-card-border);
-	border-radius: 20px;
-	padding: calc(0.85rem + 15px);
+	border-radius: 16px;
+	padding: 0.85rem;
+	opacity: 0;
+	transform: translateY(24px);
+	transition: transform 0.2s ease-in-out, box-shadow 0.2s ease-in-out, border-color 0.2s ease-in-out, opacity 0.6s ease-out;
+}
+
+.memory.is-visible {
+	opacity: 1;
+	transform: translateY(0);
+}
+
+.memory.is-visible:hover {
+	transform: translateY(-3px);
+	border-color: var(--tl-accent-line);
+	box-shadow: 0 10px 26px var(--tl-shadow);
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.memory,
+	.memory.is-visible:hover {
+		opacity: 1;
+		transform: none;
+		transition: none;
+	}
 }
 
 .memory-photo {
@@ -420,18 +461,19 @@ button.tl-card:focus-visible {
 	padding: 0;
 	border: 0;
 	background: none;
-	border-radius: 15px;
+	border-radius: 11px;
 	overflow: hidden;
 	cursor: zoom-in;
 	line-height: 0;
 }
 
+/* uniform 4:3 thumbnails keep the grid rows tidy; the lightbox shows the full photo */
 .memory-photo img {
 	display: block;
 	width: 100%;
-	height: auto;
-	max-height: 460px;
+	aspect-ratio: 4 / 3;
 	object-fit: cover;
+	background: var(--tl-img-bg);
 	transition: transform 0.35s ease;
 }
 
@@ -446,7 +488,7 @@ button.tl-card:focus-visible {
 }
 
 .memory-body {
-	padding: 0.85rem 0.55rem 0.3rem;
+	padding: 0.8rem 0.3rem 0.2rem;
 }
 
 .memory-loc {

@@ -58,6 +58,27 @@
 		return out;
 	}
 
+	// Newest first: year descending, then month descending (parsed from
+	// `date`, e.g. "June 2026"). An entry without a month takes the month of
+	// the entry before it in the file, so undated ones keep their place.
+	var MONTHS = ['january', 'february', 'march', 'april', 'may', 'june', 'july',
+		'august', 'september', 'october', 'november', 'december'];
+
+	function sortByRecency(items) {
+		var lastYear = null, lastMonth = 12;
+		var keyed = items.map(function (it, i) {
+			if (String(it.year) !== lastYear) { lastYear = String(it.year); lastMonth = 12; }
+			var m = String(it.date || '').toLowerCase().match(/[a-z]+/);
+			var idx = m ? MONTHS.indexOf(m[0]) : -1;
+			if (idx >= 0) { lastMonth = idx + 1; }
+			return { it: it, year: Number(it.year) || 0, month: lastMonth, i: i };
+		});
+		keyed.sort(function (a, b) {
+			return (b.year - a.year) || (b.month - a.month) || (a.i - b.i);
+		});
+		return keyed.map(function (k) { return k.it; });
+	}
+
 	function titleCase(s) {
 		s = String(s || '');
 		return s.charAt(0) + s.slice(1).toLowerCase();
@@ -172,8 +193,9 @@
 		}
 
 		var frag = document.createDocumentFragment();
-		var years = uniqueYears(items);
 		var isFeed = variant === 'feed';
+		if (isFeed) { items = sortByRecency(items); }
+		var years = uniqueYears(items);
 
 		if (isFeed && years.length > 1) {
 			var nav = el('nav', 'tl-index');
@@ -187,7 +209,28 @@
 			frag.appendChild(nav);
 		}
 
-		var ol = el('ol', 'tl-timeline' + (isFeed ? ' tl-feed' : ''));
+		// feed: one section per year, its memories laid out in a photo grid
+		if (isFeed) {
+			years.forEach(function (y) {
+				var section = el('section', 'tl-year-block');
+				section.id = 'y-' + slugify(y);
+
+				var heading = el('h3', 'tl-year-heading');
+				heading.textContent = y;
+				section.appendChild(heading);
+
+				var grid = el('div', 'memory-grid');
+				items.forEach(function (it) {
+					if (String(it.year) !== String(y)) { return; }
+					grid.appendChild(memoryNode(it));
+				});
+				section.appendChild(grid);
+				frag.appendChild(section);
+			});
+			return frag;
+		}
+
+		var ol = el('ol', 'tl-timeline');
 		years.forEach(function (y) {
 			var li = el('li', 'tl-entry');
 			li.id = 'y-' + slugify(y);
@@ -216,7 +259,7 @@
 	});
 
 	// --- Scroll-reveal -------------------------------------------------
-	var entries = document.querySelectorAll('.tl-entry, .tl-grid-card');
+	var entries = document.querySelectorAll('.tl-entry, .tl-grid-card, .memory');
 	if ('IntersectionObserver' in window) {
 		var io = new IntersectionObserver(function (obs) {
 			obs.forEach(function (e) {

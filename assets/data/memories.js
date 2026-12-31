@@ -1,13 +1,22 @@
 /* Memories feed — rendered by assets/js/timeline.js into
    <div class="tl-mount" data-source="MEMORIES" data-variant="feed">.
 
-   Entries sharing a `year` are grouped under one marker, in file order.
-   Fields: year (required), img, alt, text, place, date.
+   Entries sharing a `year` are grouped under one heading and laid out in a
+   photo grid. Fields: year (required), img, alt, text, place, date.
    `text` is inserted as HTML; the rest as plain text.
 
-   Order: most recent first (both year groups and entries within a group). */
+   Order is automatic: years descending, then entries by the month in `date`
+   ("June 2026") descending. Entries with no month keep their file position. */
 
 window.MEMORIES = [
+	{
+		year: 2026,
+		img: "images/memories/g2026.jpg",
+		alt: "Having a nice summer chat with G",
+		place: "Montevideo, Uruguay",
+		date: "December 2026",
+		text: "Having a nice summer chat with G. Pic by <a href=\"https://linktr.ee/agusparnizari\" target=\"_blank\" rel=\"noopener\">agusparnizari</a>"
+	},
 	{
 		year: 2026,
 		img: "images/memories/iccc2026.jpeg",
@@ -37,7 +46,7 @@ window.MEMORIES = [
 		alt: "Khipu 2025",
 		place: "Santiago de Chile, Chile",
 		date: "March 2025",
-		text: "Presenting my MSc thesis as a poster, at Khipu 2025...some weeks before defending!"
+		text: "Presenting my MSc thesis as a poster at Khipu 2025...some weeks before defending!"
 	},
 	{
 		year: 2024,
@@ -53,7 +62,7 @@ window.MEMORIES = [
 		alt: "Presenting PAYADOR at ICCC'24 in Jönköping, Sweden",
 		place: "Jönköping, Sweden",
 		date: "June 2024",
-		text: "Presenting PAYADOR at ICCC'24."
+		text: "Presenting <a href=\"https://pln-fing-udelar.github.io/payador/\" target=\"_blank\" rel=\"noopener\">PAYADOR</a> at ICCC'24."
 	},
 	{
 		year: 2024,
@@ -61,7 +70,7 @@ window.MEMORIES = [
 		alt: "NAACL 2024",
 		place: "Mexico City, Mexico",
 		date: "June 2024",
-		text: "I wasn't there, but this was showing on the screen the day we won the Theme Award at NAACL 2024!"
+		text: "I wasn't there, but this was on the screen the day we won the Theme Award at NAACL 2024!"
 	},
 	{
 		year: 2023,
@@ -77,7 +86,7 @@ window.MEMORIES = [
 		alt: "Khipu 2023",
 		place: "Montevideo, Uruguay",
 		date: "March 2023",
-		text: "The start of my MSc!"
+		text: "Khipu 2023, right at the start of my MSc!"
 	},
 	{
 		year: 2022,
@@ -116,7 +125,7 @@ window.MEMORIES = [
 		alt: "Playing music with Fede",
 		place: "Montevideo, Uruguay",
 		date: "June 2012",
-		text: "Fede getting ready to record my guitars for the first Taltrum LP (never released)."
+		text: "Fede getting ready to record my guitars for the first Taltrum LP (never released 🥹)."
 	},
 	{
 		year: 2010,
@@ -124,7 +133,7 @@ window.MEMORIES = [
 		alt: "Taltrum",
 		place: "Montevideo, Uruguay",
 		date: "December 2010",
-		text: "One of Taltrum's first concerts. Here with Charly López, who's a legend from the metal scene in Uruguay."
+		text: "One of Taltrum's first concerts. Here with Charly López, who's a legend of the Uruguayan metal scene."
 	},
 	{
 		year: "Early days",
@@ -132,6 +141,6 @@ window.MEMORIES = [
 		alt: "Childhood memory",
 		place: "?",
 		date: "199x",
-		text: "A start in Black and white."
+		text: "A start in black and white."
 	}
 ];

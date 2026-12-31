@@ -36,9 +36,10 @@ header.major h2 + p {
 }
 
 /* the timeline pages use the intro slot for a sentence, not a subtitle */
-header.major h2 + p.tl-note {
+header.major h2 ~ p.tl-note {
 	font-weight: 400;
 	font-size: 0.85em;
+	line-height: 1.5em;
 }
 
 /* ------------------------------------------------------------------ */

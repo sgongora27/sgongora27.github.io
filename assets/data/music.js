@@ -14,7 +14,7 @@ window.MUSIC = [
 		img: "images/music/2025-ever-reverberating-landscapes.jpg",
 		alt: "Ever-reverberating Landscapes EP artwork",
 		title: '<a href="https://emberlyf.bandcamp.com/album/ever-reverberating-landscapes" target="_blank" rel="noopener">Ever-reverberating Landscapes</a>',
-		text: "My first release as Emberlyf. Listen on Bandcamp!"
+		text: 'My first release as <a href="emberlyf.html">Emberlyf</a>. Listen on Bandcamp!'
 	},
 	{
 		year: 2015,

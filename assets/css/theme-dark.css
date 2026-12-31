@@ -76,7 +76,8 @@ textarea {
 
 /* section intro paragraph — the "PhD Student" subtitle / timeline note
    (beats `header.major h2 + p` from main.css) */
-#main header.major h2 + p {
+#main header.major h2 + p,
+#main header.major h2 ~ p.tl-note {
 	color: var(--tl-muted);
 }
 
